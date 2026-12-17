@@ -98,6 +98,20 @@ async function init() {
   const glow = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(gc), color: HOT, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false }));
   scene.add(glow);
 
+  /* ---------- hero orbit: two rings and three glass beads that carry the labels ---------- */
+  const orbit = new THREE.Group(); orbit.visible = false; scene.add(orbit);
+  const RR = 1.72, sats = [...document.querySelectorAll('.sat')];
+  const ringMat = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: .22, toneMapped: false });
+  const ringHot = new THREE.MeshBasicMaterial({ color: HOT, transparent: true, opacity: .7, toneMapped: false });
+  const ring1 = new THREE.Mesh(new THREE.TorusGeometry(RR, .005, 6, 160), ringMat); ring1.rotation.x = Math.PI / 2; orbit.add(ring1);
+  const ring2 = new THREE.Mesh(new THREE.TorusGeometry(RR * 1.22, .004, 6, 160, Math.PI * 1.35), ringHot); ring2.rotation.x = Math.PI / 2; orbit.add(ring2);
+  const ring3 = new THREE.Mesh(new THREE.TorusGeometry(RR * .8, .003, 6, 120), ringMat); ring3.rotation.x = Math.PI / 2; orbit.add(ring3);
+  const beadMat = new THREE.MeshPhysicalMaterial({ color: 0xffffff, metalness: .1, roughness: .04, clearcoat: 1, clearcoatRoughness: .02, envMapIntensity: 1.6, transparent: true, opacity: .92 });
+  const beadHot = new THREE.MeshStandardMaterial({ color: HOT, emissive: HOT, emissiveIntensity: .9, roughness: .3 });
+  const beads = [0, 1, 2].map(i => { const b = new THREE.Mesh(new THREE.SphereGeometry(i ? .07 : .085, 24, 16), i === 1 ? beadHot : beadMat); orbit.add(b); return b; });
+  orbit.rotation.set(.34, 0, -.2);
+  let OS = 0, OV = 0; const wv = new THREE.Vector3();
+
   /* ---------- screens ---------- */
   const F = (w, px, fam = 'Archivo') => `${w} ${px}px ${fam === 'mono' ? '"JB Mono", monospace' : 'Archivo, sans-serif'}`;
   const ease = t => 1 - Math.pow(1 - Math.min(1, Math.max(0, t)), 3);
@@ -112,7 +126,7 @@ async function init() {
     t => { // hero
       cover(imgPortrait, .5, .2);
       const gr = g.createLinearGradient(0, SH * .35, 0, SH); gr.addColorStop(0, 'rgba(11,11,12,0)'); gr.addColorStop(.75, 'rgba(11,11,12,.92)'); g.fillStyle = gr; g.fillRect(0, 0, SW, SH);
-      mono('ZAIN.EL', 44, 84, PAPER); mono('2026', SW - 44, 84, PAPER, 22, 'right');
+      mono('ZAIN.EL', 44, 84, PAPER); mono('2027', SW - 44, 84, PAPER, 22, 'right');
       g.font = F(800, 96); g.fillStyle = PAPER;
       ['Strategy.', 'Content.', 'Build.'].forEach((s, i) => { g.globalAlpha = ease((t - .25 - i * .12) * 2.2); g.fillText(s, 40, SH - 330 + i * 98); }); g.globalAlpha = 1;
       g.fillStyle = HOT; g.fillRect(44, SH - 96, 22, 22); mono('MALAYSIA · SINGAPORE', 84, SH - 77, PAPER, 20);
@@ -202,7 +216,7 @@ async function init() {
     if (active) origin.set(active.x, active.y);
   };
   const POSES = {
-    hero: { rx: -.12, ry: -.55, rz: .12, c: 0x202226, gl: .5, s: 0, k: 1 },
+    hero: { rx: -.1, ry: -.42, rz: .1, c: 0x202226, gl: .55, s: 0, k: .8 },
     d0: { rx: -.04, ry: -.4, rz: .04, c: 0x0c0c0e, gl: 0, s: 1, k: 1 },
     d1: { rx: -.02, ry: .4, rz: -.05, c: 0xff4b14, gl: .4, s: 2, k: 1 },
     d2: { rx: -.26, ry: -.74, rz: .12, c: 0xd6d4ce, gl: 0, s: 3, k: .8, ex: 1 },
@@ -261,7 +275,7 @@ async function init() {
     if (!reduced) { ty += Math.sin(t * .9) * .07; rz += Math.sin(t * .6) * .02; rx += Math.sin(t * .7) * .025; }
     if (!reduced) {
       if (s.name === 'disc') { const lp = lpN - .5; ry += lp * 1.25; rx -= lp * .2 + Math.sin(lpN * Math.PI) * .06; ty -= lp * .42; tx += Math.sin(lpN * Math.PI * 2) * .1; rz += lp * .08; }
-      else if (s.name === 'hero') { const hp = Math.min(1, Math.max(0, scrollY / innerHeight)); ry += hp * 1.3; rx += hp * .25; }
+      else if (s.name === 'hero') { const hp = Math.min(1, Math.max(0, scrollY / innerHeight)); ry += hp * 1.3 + Math.sin(t * .5) * .26; rx += hp * .25 + Math.sin(t * .37) * .05; }
     }
     if (!coarse && ptr.in && !reduced && !drag) { ry += ptr.x * .22; rx -= ptr.y * .14; tx += ptr.x * .08; }
     V.x = sp(P.x, V.x, tx, 70, 14, dt); V.y = sp(P.y, V.y, ty, 70, 14, dt); P.x += V.x * dt; P.y += V.y * dt;
@@ -276,6 +290,24 @@ async function init() {
     screenG.position.z = e * .7; wire.position.z = FZ + .001 + e * .35; wire.material.opacity = Math.min(1, e * 1.4); wire.visible = e > .01;
     glass.position.z = FZ + .004 + e * 1.3; glassEdge.material.opacity = Math.min(.07, e * .07);
     glow.position.set(phone.position.x, phone.position.y, -2); glow.scale.setScalar(S * 6.4); glow.material.opacity = GL;
+    // orbit lives in the hero only: it opens with the entrance and widens away on scroll
+    const hp2 = s.name === 'hero' ? Math.min(1, Math.max(0, scrollY / (innerHeight * .7))) : 1, oOn = s.name === 'hero' && born;
+    OV = sp(OS, OV, oOn ? 1 : 0, 26, 8.5, dt); OS += OV * dt; const os = Math.max(0, OS);
+    orbit.visible = os > .01;
+    if (orbit.visible) {
+      const a0 = reduced ? .6 : t * .32 + scrollY * .004;
+      orbit.position.copy(phone.position); orbit.scale.setScalar(S * (os * (1 + hp2 * .9)));
+      orbit.rotation.x = .34 + (reduced ? 0 : Math.sin(t * .4) * .05 + (coarse ? 0 : -ptr.y * .08)); orbit.rotation.z = -.2 + (coarse || reduced ? 0 : ptr.x * .05);
+      ring2.rotation.z = -a0 * .6; ringMat.opacity = .22 * os * (1 - hp2); ringHot.opacity = .7 * os * (1 - hp2); beadMat.opacity = .92 * (1 - hp2);
+      beads.forEach((b, i) => {
+        const a = a0 + i * TAU / 3, r = RR; b.position.set(Math.cos(a) * r, 0, Math.sin(a) * r); b.visible = hp2 < .95;
+        const el = sats[i]; if (!el) return;
+        b.getWorldPosition(wv); const depth = Math.sin(a), k = camera.position.z / (camera.position.z - wv.z);
+        const lim = Math.max(40, Math.min(active.w / W * cw, cw) / 2 - 58), px = Math.max(-lim, Math.min(lim, (wv.x * k - origin.x) / W * cw)), py = -(wv.y * k - origin.y) / H * ch;
+        const o = Math.max(0, Math.min(1, .5 + depth * .75)) * os * (1 - hp2 * 1.6);
+        el.style.opacity = Math.max(0, o).toFixed(3); el.style.transform = `translate3d(${px.toFixed(1)}px,${(py - 30).toFixed(1)}px,0) translate(-50%,-100%) scale(${(.82 + depth * .16).toFixed(3)})`;
+      });
+    } else sats.forEach(el => { el.style.opacity = 0; });
     renderer.render(scene, camera);
     if (!shown) { shown = true; root.classList.add('gl'); }
   };

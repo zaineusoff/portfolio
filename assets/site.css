@@ -670,3 +670,48 @@ html.loading{overflow:hidden}
 .chip.on{transition-delay:0s}
 .chip{transition:opacity .6s,scale .9s cubic-bezier(.3,1.4,.4,1)}
 @media(max-width:900px){.js .disc{height:900vh}}
+
+/* ===== hero v2: floating glass capsules, orbiting labels, calmer name ===== */
+.nav,.nav.glass{position:fixed;inset:14px 0 auto 0;translate:none;width:auto;max-width:1680px;margin-inline:auto;padding:0 var(--pad);display:flex;align-items:center;justify-content:space-between;gap:12px;background:none;border:0;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;border-radius:0;pointer-events:none}
+.nav>*{pointer-events:auto}
+.nav .glass{background:linear-gradient(150deg,rgba(60,60,66,.5),rgba(18,18,20,.42) 55%,rgba(60,60,66,.32));border:1px solid rgba(255,255,255,.16);box-shadow:inset 0 1px 0 rgba(255,255,255,.34),inset 0 -1px 0 rgba(255,255,255,.06),0 10px 30px rgba(0,0,0,.32)}
+.brand.glass{display:inline-flex;align-items:center;height:46px;padding:0 20px;border-radius:999px;margin:0;font-size:17px}
+.nav-links.glass{position:absolute;left:50%;translate:-50% 0;display:flex;height:46px;align-items:center;padding:0 5px;border-radius:999px}
+.nav-links a{padding:9px 15px}
+.nav-cta.glass{height:46px;padding:0 20px 0 16px!important;font-size:12px!important;letter-spacing:.06em}
+.nav-cta.glass{background:linear-gradient(150deg,rgba(60,60,66,.5),rgba(18,18,20,.42) 55%,rgba(60,60,66,.32))}
+
+.hero{justify-content:center;padding:0 var(--pad)}
+.hero-copy{position:relative;z-index:6;max-width:54%;pointer-events:none}
+.hero-meta{display:flex;gap:20px;margin-bottom:18px;font-size:11.5px;letter-spacing:.1em}
+.name{font-size:min(10.4vw,22vh);line-height:.82;margin-left:-.04em}
+.hero-line{margin-top:26px;font-size:clamp(18px,1.55vw,24px);line-height:1.3;max-width:27ch;color:var(--soft);font-weight:500;letter-spacing:-.01em}
+.js .hero-line{opacity:0;transform:translateY(18px);transition:opacity .9s var(--ease) .7s,transform 1s cubic-bezier(.16,1,.3,1) .7s}
+.js.ready .hero-line{opacity:1;transform:none}
+.hero-stage{inset:70px 0 0 52%}
+/* a soft floor of light under the phone */
+.hero::before{content:"";position:absolute;inset:auto 0 0 0;height:46%;background:radial-gradient(60% 100% at 74% 100%,rgba(255,75,20,.16),transparent 70%);pointer-events:none}
+.sat{position:absolute;left:50%;top:50%;z-index:7;display:inline-flex;align-items:center;gap:8px;padding:9px 15px 9px 11px;border-radius:999px;font-weight:600;font-size:14px;letter-spacing:-.01em;color:#fff;white-space:nowrap;opacity:0;will-change:transform,opacity;pointer-events:none;background:linear-gradient(150deg,rgba(255,255,255,.26),rgba(255,255,255,.06) 55%,rgba(255,255,255,.16));-webkit-backdrop-filter:blur(14px) saturate(180%);backdrop-filter:blur(14px) saturate(180%);border:1px solid rgba(255,255,255,.3);box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 10px 26px rgba(0,0,0,.35)}
+.sat small{font:500 10.5px var(--mono);letter-spacing:.04em;color:#0B0B0C;background:#fff;border-radius:999px;padding:3px 7px}
+html:not(.gl) .sat{display:none}
+.scroll-cue{padding:9px 16px 9px 10px;font-size:11px;gap:10px;background:linear-gradient(150deg,rgba(60,60,66,.5),rgba(18,18,20,.42))}
+.scroll-cue i{width:18px;height:28px}
+.scroll-cue i::after{top:5px;height:6px}
+
+@media(max-width:900px){
+  .nav,.nav.glass{inset:10px 0 auto 0;padding:0 14px}
+  .nav-links.glass{display:none}
+  .brand.glass,.nav-cta.glass{height:42px}
+  .brand.glass{padding:0 17px;font-size:16px}
+  .nav-cta.glass{padding:0 16px 0 13px!important;font-size:11px!important}
+  .hero{justify-content:flex-end;padding:0 var(--pad) 92px;text-align:center}
+  .hero-copy{max-width:none;display:flex;flex-direction:column;align-items:center}
+  .hero-meta{display:flex;justify-content:center;gap:14px;margin-bottom:12px;font-size:10.5px}
+  .name{font-size:19.5vw;line-height:.84;white-space:nowrap;margin-left:0}
+  .name .ln{display:inline-block}
+  .hero-line{margin-top:14px;font-size:16.5px;max-width:25ch}
+  .hero-stage{inset:62px 0 41% 0}
+  .hero::before{background:radial-gradient(80% 100% at 50% 0,rgba(255,75,20,.12),transparent 70%);inset:0 0 auto 0;height:60%}
+  .sat{font-size:12.5px;padding:7px 12px 7px 8px}
+  .scroll-cue{bottom:22px}
+}
