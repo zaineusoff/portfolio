@@ -18,7 +18,7 @@
   const disc = $('#disciplines'), panels = $$('.panel'), counts = $$('.disc-count li');
   let step = -1;
   const setStep = n => {
-    if (n === step) return; step = n; root.dataset.step = n;
+    if (n === step) return; step = n; root.dataset.step = n; disc.dataset.step = n;
     panels.forEach((p, i) => { p.classList.toggle('is-on', i === n); p.inert = i !== n; });
     counts.forEach((c, i) => c.classList.toggle('on', i === n));
   };
