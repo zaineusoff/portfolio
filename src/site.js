@@ -22,7 +22,7 @@ import Lenis from 'lenis';
   const lock = on => { document.body.classList.toggle('locked', on); if (lenis) on ? lenis.stop() : lenis.start(); };
 
   /* things rise in as they enter; photos wipe open */
-  const rv = $$('.sec-head>*, .case-main, .caselist li, .films-lede, .film-rail li, .lab-grid, .about-photo, .about-copy>p, .tiles li, .xp-list li, .two .kicker, .contact-copy>*');
+  const rv = $$('.sec-head>*, .case-main, .caselist li, .films-lede, .film-rail li, .lab-grid, .about-photo, .about-copy>p, .tiles li, .xp-list li, .two .sub-h, .contact-copy>*');
   rv.forEach(el => { el.classList.add('rv'); el.style.setProperty('--i', [...el.parentNode.children].indexOf(el) % 6); });
   if ('IntersectionObserver' in window && !reduced) {
     const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -6% 0px', threshold: .06 });
@@ -94,7 +94,6 @@ import Lenis from 'lenis';
   };
   if (!reduced) {
     if (fine) films.forEach(c => { c.addEventListener('pointerenter', () => preview(c, true)); c.addEventListener('pointerleave', () => preview(c, false)); });
-    else if ('IntersectionObserver' in window) { const io = new IntersectionObserver(es => es.forEach(e => preview(e.target, e.intersectionRatio > .8)), { threshold: [0, .8] }); films.forEach(c => io.observe(c)); }
   }
 
   /* dialog: case studies, and films in the site's own player */
