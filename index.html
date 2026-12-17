@@ -24,23 +24,14 @@
 
 <header class="nav glass" id="nav">
   <a class="brand" href="#top" aria-label="Zain.El, back to top">Zain<b>.El</b></a>
-  <nav class="nav-links" aria-label="Main">
+  <nav class="nav-links" aria-label="Main"><i class="lens" aria-hidden="true"></i>
     <a href="#work">Work</a>
     <a href="#films">Films</a>
     <a href="#about">About</a>
     <a href="#experience">Experience</a>
   </nav>
   <a class="nav-cta glass" href="#contact">Let’s talk</a>
-  <button class="menu-btn" id="menuBtn" type="button" aria-expanded="false" aria-controls="menu">Menu</button>
 </header>
-<div class="menu" id="menu" hidden>
-  <a href="#work"><span>01</span>Work</a>
-  <a href="#films"><span>02</span>Films</a>
-  <a href="#about"><span>03</span>About</a>
-  <a href="#experience"><span>04</span>Experience</a>
-  <a href="#contact"><span>05</span>Let’s talk</a>
-</div>
-
 <main id="top">
 
 <!-- HERO -->
@@ -52,11 +43,10 @@
     <p class="hero-meta"><span>Portfolio 2026</span><span>Malaysia · Singapore</span></p>
     <h1 class="name" aria-label="Zain.El"><span class="ln"><span>Zain</span></span><span class="ln"><span><i>.</i>El</span></span></h1>
     <div class="hero-foot">
-      <div><p class="hero-line">Marketing strategist who also shoots the film and builds the site.</p>
-      <p class="hero-cta"><a class="btn glass" href="#work">See the work</a><a class="btn glass btn-quiet" href="#contact">Let’s talk</a></p></div>
-      <p class="hint" id="hint"><span class="hint-mouse">Drag the phone to spin it.</span><span class="hint-touch">Swipe the phone to spin it.</span></p>
+      <p class="hero-line">Marketing strategist who also shoots the film and builds the site.</p>
     </div>
   </div>
+  <a class="scroll-cue glass" href="#disciplines"><i aria-hidden="true"></i>Scroll</a>
 </section>
 
 <!-- DISCIPLINES -->
@@ -94,7 +84,7 @@
         <p class="kicker">Content</p>
         <h2>Creative Content<br>Specialist</h2>
         <p class="lede">Social-first video, commercial films and brand stories, from the creative direction through to the final edit.</p>
-        <div class="row-actions"><button class="arrow-link" type="button" data-video="youtube">Watch the reel</button><a class="arrow-link" href="#films">See all films</a></div>
+        <div class="row-actions"><button class="arrow-link" type="button" data-video="reel">Watch the reel</button><a class="arrow-link" href="#films">See all films</a></div>
       </article>
       <article class="panel" data-panel="2">
         <img class="fallback-photo" src="assets/img/workstation.webp" alt="Zain working at a laptop" loading="lazy" width="1050" height="1400">
@@ -111,7 +101,7 @@
 <section class="work wrap" id="work">
   <header class="sec-head"><p class="kicker">Selected marketing work</p><h2>Numbers first, then the story.</h2></header>
 
-  <article class="case-main glass">
+  <article class="case-main card">
     <div class="case-main-copy">
       <p class="tag">E-commerce · Performance</p>
       <h3>Turning traffic into revenue</h3>
@@ -125,42 +115,29 @@
     </div>
   </article>
 
-  <ul class="cases" id="cases">
-    <li><button type="button" data-case="blitz" data-img="assets/img/workshop.webp"><span class="c-n">01</span><span class="c-t">Integrated Brand Expansion</span><span class="c-m">Strategy &amp; growth · Blitz Sdn Bhd</span><img src="assets/img/workshop.webp" alt="Zain beside a brand awareness planning board" loading="lazy" width="1400" height="1050"></button></li>
-    <li><button type="button" data-case="performance" data-img="assets/img/workstation.webp"><span class="c-n">02</span><span class="c-t">Data-Driven Optimization</span><span class="c-m">Performance marketing · JT Jaya</span><img src="assets/img/workstation.webp" alt="Zain at a workstation" loading="lazy" width="1050" height="1400"></button></li>
-    <li><button type="button" data-case="media" data-img="assets/img/batang-sadong.webp"><span class="c-n">03</span><span class="c-t">Constituency &amp; Public Service Management</span><span class="c-m">Public service · Batang Sadong</span><img src="assets/img/batang-sadong.webp" alt="Meeting at the Batang Sadong parliamentary service centre" loading="lazy" width="1400" height="1400"></button></li>
+  <ul class="caselist">
+    <li><button class="case card" type="button" data-case="blitz"><span class="case-img plx"><img src="assets/img/workshop.webp" alt="Zain beside a brand awareness planning board" loading="lazy" width="1400" height="1050"><span class="pill glass">Strategy &amp; growth</span></span><span class="case-t">Integrated Brand Expansion</span><span class="case-m">Blitz Sdn Bhd</span><span class="case-go">Read case study</span></button></li>
+    <li><button class="case card" type="button" data-case="performance"><span class="case-img plx"><img src="assets/img/workstation.webp" alt="Zain at a workstation" loading="lazy" width="1050" height="1400"><span class="pill glass">Performance marketing</span></span><span class="case-t">Data-Driven Optimization</span><span class="case-m">JT Jaya Sdn Bhd</span><span class="case-go">Read case study</span></button></li>
+    <li><button class="case card" type="button" data-case="media"><span class="case-img plx"><img src="assets/img/batang-sadong.webp" alt="Meeting at the Batang Sadong parliamentary service centre" loading="lazy" width="1400" height="1400"><span class="pill glass">Public service</span></span><span class="case-t">Constituency &amp; Public Service Management</span><span class="case-m">Pejabat Parlimen Batang Sadong</span><span class="case-go">Read case study</span></button></li>
   </ul>
-  <div class="peek" id="peek" aria-hidden="true"><img alt=""></div>
 </section>
 
 <!-- FILMS -->
-<section class="films" id="films">
-  <div class="wrap">
-    <header class="sec-head"><p class="kicker">Creative studio</p><h2>Stories in motion.</h2></header>
-    <div class="reel">
-      <button class="reel-poster" type="button" data-video="youtube" aria-label="Play the social-first reel">
-        <img src="assets/img/onset.webp" alt="" loading="lazy" width="1400" height="1050">
-        <span class="play" aria-hidden="true"></span>
-      </button>
-      <div class="reel-copy">
-        <p class="tag">Vertical content · 9:16</p>
-        <h3>Designed for the scroll</h3>
-        <p>Vertical content for TikTok, Reels and Shorts. Brand storytelling, event coverage and personal branding, edited fast to hold attention.</p>
-        <button class="btn glass" type="button" data-video="youtube">Watch the reel</button>
-      </div>
-    </div>
-    <ul class="film-list">
-      <li><button type="button" data-video="1162882459"><span class="f-n">Commercial film</span><span class="f-t">Blanco</span><span class="f-p">Play</span></button></li>
-      <li><button type="button" data-video="1162882510"><span class="f-n">Commercial film</span><span class="f-t">Golden Jaguar</span><span class="f-p">Play</span></button></li>
-      <li><button type="button" data-video="1162882621"><span class="f-n">Commercial film</span><span class="f-t">iGoodCo</span><span class="f-p">Play</span></button></li>
-    </ul>
-  </div>
+<section class="films wrap" id="films">
+  <header class="sec-head"><p class="kicker">Creative studio</p><h2>Stories in motion.</h2></header>
+  <p class="films-lede">Vertical content for TikTok, Reels and Shorts, plus commercial films. Tap one and it plays right here.</p>
+  <ul class="film-rail">
+    <li><button class="film" type="button" data-video="reel"><img src="assets/img/poster-reel.webp" alt="" loading="lazy" width="900" height="1600"><span class="film-top"><span class="pill glass">Introduction</span><span class="pill glass">1:03</span></span><span class="film-bot"><span class="film-play glass" aria-hidden="true"></span><span class="film-t">Who is Zain</span></span></button></li>
+    <li><button class="film" type="button" data-video="blanco"><img src="assets/img/poster-blanco.webp" alt="" loading="lazy" width="900" height="1600"><span class="film-top"><span class="pill glass">Commercial</span><span class="pill glass">0:18</span></span><span class="film-bot"><span class="film-play glass" aria-hidden="true"></span><span class="film-t">Blanco</span></span></button></li>
+    <li><button class="film" type="button" data-video="golden-jaguar"><img src="assets/img/poster-golden-jaguar.webp" alt="" loading="lazy" width="900" height="1600"><span class="film-top"><span class="pill glass">Commercial</span><span class="pill glass">0:22</span></span><span class="film-bot"><span class="film-play glass" aria-hidden="true"></span><span class="film-t">Golden Jaguar</span></span></button></li>
+    <li><button class="film" type="button" data-video="igoodco"><img src="assets/img/poster-igoodco.webp" alt="" loading="lazy" width="900" height="1600"><span class="film-top"><span class="pill glass">Commercial</span><span class="pill glass">0:20</span></span><span class="film-bot"><span class="film-play glass" aria-hidden="true"></span><span class="film-t">iGoodCo</span></span></button></li>
+  </ul>
 </section>
 
 <!-- LAB -->
 <section class="lab wrap" id="playground">
   <header class="sec-head"><p class="kicker">Playground</p><h2>What if conversion went up?</h2></header>
-  <div class="lab-grid glass">
+  <div class="lab-grid card">
     <div class="lab-controls">
       <label for="traffic"><span>Monthly visitors</span><output id="traffic-value" for="traffic"></output></label>
       <input id="traffic" type="range" min="1000" max="100000" step="1000" value="20000">
@@ -168,13 +145,13 @@
       <input id="conversion" type="range" min="0.5" max="8" step="0.1" value="2">
       <label for="aov"><span>Average order value</span><output id="aov-value" for="aov"></output></label>
       <input id="aov" type="range" min="20" max="200" step="5" value="80">
-      <p class="note">An illustrative calculator, not a campaign forecast. Visitors × conversion × order value.</p>
+      <p class="note">Illustrative only. Visitors × conversion × order value.</p>
     </div>
     <div class="lab-out">
       <p class="tag">Estimated monthly revenue</p>
       <strong id="lab-revenue" aria-live="polite">RM32,000</strong>
       <p class="lab-orders"><span id="lab-orders">400</span> orders</p>
-      <button class="arrow-link" id="lab-reset" type="button">Reset</button>
+      <button class="btn glass" id="lab-reset" type="button">Reset</button>
     </div>
   </div>
 </section>
@@ -183,15 +160,15 @@
 <section class="about wrap" id="about">
   <header class="sec-head"><p class="kicker">About</p><h2>Business and communication by training. Building products by habit.</h2></header>
   <div class="about-grid">
-    <figure class="about-photo"><img src="assets/img/portrait-concrete.webp" alt="Zain El, portrait" loading="lazy" width="853" height="1280"></figure>
+    <figure class="about-photo plx"><img src="assets/img/portrait-concrete.webp" alt="Zain El, portrait" loading="lazy" width="853" height="1280"></figure>
     <div class="about-copy">
-      <p>I am a marketing strategist, creative content specialist and business development professional with proven experience in building growth strategies, managing cross-functional teams and driving performance-led initiatives.</p>
-      <p>My strength lies in aligning communication, marketing and business objectives to support sustainable growth. I have led campaigns across Malaysia and Singapore, blending creative direction with hard data analytics to deliver ROI. Today I also build websites and applications, bringing the same commercial thinking into the product itself.</p>
-      <dl class="edu">
-        <div><dt>2026 – Present</dt><dd>Master of Corporate Communication<small>Open University of Malaysia, part-time</small></dd></div>
-        <div><dt>2021 – 2024</dt><dd>Bachelor (Hons) in Business Entrepreneurship<small>National University of Malaysia (UKM)</small></dd></div>
-        <div><dt>2019 – 2021</dt><dd>Diploma in Business Entrepreneurship<small>Kolej Poly-Tech MARA Bangi, CGPA 3.81</small></dd></div>
-      </dl>
+      <p class="big">I am a marketing strategist, creative content specialist and business development professional. I build growth strategies, lead cross-functional teams and run performance-led campaigns.</p>
+      <p>I have led campaigns across Malaysia and Singapore, blending creative direction with hard data analytics to deliver ROI. Today I also build websites and applications, bringing the same commercial thinking into the product itself.</p>
+      <ul class="tiles">
+        <li class="card"><span class="tag">2026 – Present</span><h3>Master of Corporate Communication</h3><p>Open University of Malaysia, part-time</p></li>
+        <li class="card"><span class="tag">2021 – 2024</span><h3>Bachelor (Hons) in Business Entrepreneurship</h3><p>National University of Malaysia (UKM)</p></li>
+        <li class="card"><span class="tag">2019 – 2021</span><h3>Diploma in Business Entrepreneurship</h3><p>Kolej Poly-Tech MARA Bangi · CGPA 3.81</p></li>
+      </ul>
     </div>
   </div>
 </section>
@@ -200,29 +177,29 @@
 <section class="xp wrap" id="experience">
   <header class="sec-head"><p class="kicker">Experience</p><h2>Career history.</h2></header>
   <ol class="xp-list">
-    <li class="now"><time>Dec 2026 – Present</time><div><h3>Senior, Marketing &amp; Creative</h3><p class="co">Rayxen Tech</p><p>Drive profitable revenue growth and customer acquisition efficiency by unifying data-driven marketing, sales execution and high-impact creative strategy.</p></div></li>
-    <li><time>Apr 2026 – Dec 2026</time><div><h3>Executive Officer (Pegawai Eksekutif)</h3><p class="co">Pejabat Parlimen Batang Sadong</p><p>Prevented welfare fund misallocation across 3 DUN constituencies with a data-driven framework that saved 35% of community allocation from leakages.</p></div></li>
-    <li><time>Sep 2025 – Mar 2026</time><div><h3>Senior Marketing Coordinator &amp; Strategist</h3><p class="co">Blitz Sdn Bhd</p><p>Recovered 28% in lost sales revenue within 6 months by executing targeted campaigns and repositioning underperforming product lines.</p></div></li>
-    <li><time>Aug 2024 – Sep 2025</time><div><h3>Senior Marketing &amp; Media Specialist</h3><p class="co">Kiraini Excel Sdn Bhd</p><p>Cut ad budget waste by 20% by fixing conversion leaks in the sales funnel. Drove a 3x surge in social engagement by replacing weak content with high-retention visual storytelling.</p></div></li>
-    <li><time>Feb 2023 – Feb 2025</time><div><h3>Performance Marketing Analyst</h3><p class="co">JT Jaya Sdn Bhd · Remote</p><p>Lifted conversion rates by 22% through continuous A/B testing on checkout pages, recovering high-intent website traffic.</p></div></li>
-    <li><time>Jul 2023 – Sep 2023</time><div><h3>Media Officer, contract (Pegawai Media)</h3><p class="co">Pejabat ADUN Melaka</p><p>Managed social media, content planning and marketing for an ADUN’s public image. A rapid-response media plan during critical coverage turned public sentiment 50% more positive.</p></div></li>
+    <li class="card now"><b class="xp-m">Now</b><div class="xp-h"><h3>Senior, Marketing &amp; Creative</h3><p class="co">Rayxen Tech · Dec 2026 – Present</p></div><p>Unifying data-driven marketing, sales execution and creative strategy to grow revenue and cut acquisition cost.</p></li>
+    <li class="card"><b class="xp-m">35%</b><div class="xp-h"><h3>Executive Officer</h3><p class="co">Pejabat Parlimen Batang Sadong · Apr – Dec 2026</p></div><p>Of community allocation saved from leakages, with a data-driven welfare framework across 3 DUN constituencies.</p></li>
+    <li class="card"><b class="xp-m">28%</b><div class="xp-h"><h3>Senior Marketing Coordinator &amp; Strategist</h3><p class="co">Blitz Sdn Bhd · Sep 2025 – Mar 2026</p></div><p>Of lost sales revenue recovered in 6 months through targeted campaigns and repositioned product lines.</p></li>
+    <li class="card"><b class="xp-m">3×</b><div class="xp-h"><h3>Senior Marketing &amp; Media Specialist</h3><p class="co">Kiraini Excel Sdn Bhd · Aug 2024 – Sep 2025</p></div><p>Social engagement, from high-retention visual storytelling. Also cut ad budget waste by 20% by fixing funnel leaks.</p></li>
+    <li class="card"><b class="xp-m">22%</b><div class="xp-h"><h3>Performance Marketing Analyst</h3><p class="co">JT Jaya Sdn Bhd · Remote · Feb 2023 – Feb 2025</p></div><p>Lift in conversion rate through continuous A/B testing on checkout pages.</p></li>
+    <li class="card"><b class="xp-m">50%</b><div class="xp-h"><h3>Media Officer, contract</h3><p class="co">Pejabat ADUN Melaka · Jul – Sep 2023</p></div><p>More positive public sentiment after a rapid-response media plan during critical coverage.</p></li>
   </ol>
 
   <div class="two" id="expertise">
     <div>
       <p class="kicker">Independent ventures</p>
-      <ul class="plain">
-        <li><h3>Cinematographer</h3><p class="co">Zainth &amp; Vinz Co.</p><p>Cinematic brand stories that combine creative direction, professional cinematography and high-end post-production.</p></li>
-        <li><h3>Web &amp; App Builder</h3><p class="co">Zainth Labs</p><p>Fast, intuitive digital products that bring together product strategy, modern web engineering and workflow automation.</p></li>
+      <ul class="tiles tiles-2">
+        <li class="card"><span class="tag">Zainth &amp; Vinz Co.</span><h3>Cinematographer</h3><p>Cinematic brand stories: creative direction, cinematography and post-production.</p></li>
+        <li class="card"><span class="tag">Zainth Labs</span><h3>Web &amp; App Builder</h3><p>Fast, intuitive digital products: product strategy, web engineering and automation.</p></li>
       </ul>
     </div>
     <div>
       <p class="kicker">Toolkit</p>
-      <ul class="kit">
-        <li><h3>Integrated strategy</h3><p>Go-to-market · Brand positioning · Campaign planning</p></li>
-        <li><h3>Media &amp; creative content</h3><p>Video production · Social media · Crisis comms</p></li>
-        <li><h3>Performance &amp; data</h3><p>Google Analytics · A/B testing · Attribution</p></li>
-        <li><h3>Business development</h3><p>Partnerships · Negotiation · Cross-functional leadership</p></li>
+      <ul class="tiles tiles-2">
+        <li class="card"><h3>Integrated strategy</h3><p class="pills"><span>Go-to-market</span><span>Brand positioning</span><span>Campaign planning</span></p></li>
+        <li class="card"><h3>Media &amp; creative content</h3><p class="pills"><span>Video production</span><span>Social media</span><span>Crisis comms</span></p></li>
+        <li class="card"><h3>Performance &amp; data</h3><p class="pills"><span>Google Analytics</span><span>A/B testing</span><span>Attribution</span></p></li>
+        <li class="card"><h3>Business development</h3><p class="pills"><span>Partnerships</span><span>Negotiation</span><span>Leadership</span></p></li>
       </ul>
     </div>
   </div>
@@ -234,13 +211,13 @@
     <div class="contact-copy">
       <p class="kicker">Get in touch</p>
       <h2>Let’s build<br>something.</h2>
-      <p class="lede">Marketing strategy, creative production, website development or digital product collaboration across Malaysia, Singapore and Southeast Asia.</p>
-      <a class="mail" href="mailto:zainthworkspace@gmail.com">zainthworkspace@gmail.com</a>
+      <p class="lede">Marketing strategy, creative production, websites and digital products across Malaysia, Singapore and Southeast Asia.</p>
       <ul class="reach">
-        <li><span>WhatsApp</span><a href="https://wa.me/601123133696">+60 11-2313 3696</a></li>
-        <li><span>Phone</span><a href="tel:+60146070703">+60 14-607 0703</a></li>
-        <li><span>Elsewhere</span><span class="socials"><a href="https://www.linkedin.com/in/awangku-asad" rel="noopener">LinkedIn</a><a href="https://www.instagram.com/eusoffalve" rel="noopener">Instagram</a><a href="https://www.tiktok.com/@zheusff" rel="noopener">TikTok</a></span></li>
+        <li><a class="glass" href="https://wa.me/601123133696"><span>WhatsApp</span><b>+60 11-2313 3696</b></a></li>
+        <li><a class="glass" href="mailto:zainthworkspace@gmail.com"><span>Email</span><b>zainthworkspace@gmail.com</b></a></li>
+        <li><a class="glass" href="tel:+60146070703"><span>Phone</span><b>+60 14-607 0703</b></a></li>
       </ul>
+      <p class="socials"><a class="pill glass" href="https://www.linkedin.com/in/awangku-asad" rel="noopener">LinkedIn</a><a class="pill glass" href="https://www.instagram.com/eusoffalve" rel="noopener">Instagram</a><a class="pill glass" href="https://www.tiktok.com/@zheusff" rel="noopener">TikTok</a></p>
     </div>
     <div class="contact-stage" data-stage="end" aria-hidden="true"></div>
   </div>
@@ -248,6 +225,8 @@
 </section>
 
 </main>
+
+<nav class="tabbar glass" aria-label="Sections"><a href="#work">Work</a><a href="#films">Films</a><a href="#about">About</a><a href="#contact">Contact</a></nav>
 
 <dialog id="dlg" class="" aria-labelledby="dlg-title">
   <div class="dlg-head"><div><p class="tag" id="dlg-label"></p><h3 id="dlg-title"></h3></div><button class="dlg-x" type="button" aria-label="Close">Close</button></div>

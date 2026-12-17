@@ -48,6 +48,8 @@ async function init() {
   const load = src => new Promise(res => { const i = new Image(); i.onload = () => res(i); i.onerror = () => res(null); i.src = src; });
   const [imgPortrait, imgOnset] = await Promise.all([load('assets/img/portrait-dark.webp'), load('assets/img/onset.webp')]);
 
+  const vid = document.createElement('video'); vid.muted = true; vid.loop = true; vid.playsInline = true; vid.preload = 'auto'; vid.src = 'assets/video/preview-reel.mp4';
+
   /* ---------- phone ---------- */
   const phone = new THREE.Group(); phone.visible = false; scene.add(phone);
   const bodyGeo = new THREE.ExtrudeGeometry(rr(PW - .06, PH - .06, R - .03), { depth: .1, bevelEnabled: true, bevelThickness: .035, bevelSize: .03, bevelSegments: 6, curveSegments: 24 });
@@ -101,7 +103,7 @@ async function init() {
   const ease = t => 1 - Math.pow(1 - Math.min(1, Math.max(0, t)), 3);
   const cover = (img, fx = .5, fy = .5) => {
     if (!img) { g.fillStyle = '#222'; g.fillRect(0, 0, SW, SH); return; }
-    const s = Math.max(SW / img.width, SH / img.height), dw = img.width * s, dh = img.height * s;
+    const iw = img.videoWidth || img.width, ih = img.videoHeight || img.height, s = Math.max(SW / iw, SH / ih), dw = iw * s, dh = ih * s;
     g.drawImage(img, (SW - dw) * fx, (SH - dh) * fy, dw, dh);
   };
   const fmt = n => Math.round(n).toLocaleString('en-MY');
@@ -131,13 +133,13 @@ async function init() {
       mono('+20.1%', SW - 44, SH - 78, INK, 30, 'right');
     },
     t => { // content
-      cover(imgOnset, .93, .5);
+      if (vid.readyState >= 2) cover(vid, .5, .5); else cover(imgOnset, .93, .5);
       let gr = g.createLinearGradient(0, 0, 0, 300); gr.addColorStop(0, 'rgba(11,11,12,.7)'); gr.addColorStop(1, 'rgba(11,11,12,0)'); g.fillStyle = gr; g.fillRect(0, 0, SW, 300);
       gr = g.createLinearGradient(0, SH * .5, 0, SH); gr.addColorStop(0, 'rgba(11,11,12,0)'); gr.addColorStop(.8, 'rgba(11,11,12,.9)'); g.fillStyle = gr; g.fillRect(0, SH * .5, SW, SH * .5);
       g.fillStyle = HOT; g.beginPath(); g.arc(58, 88, 11, 0, TAU); g.fill(); mono('REC  00:' + String(Math.min(59, Math.floor(12 + t * 1))).padStart(2, '0'), 84, 96, PAPER);
       mono('9:16', SW - 44, 96, PAPER, 22, 'right');
       g.fillStyle = HOT; g.fillRect(44, SH - 520, 108, 108); g.fillStyle = PAPER; g.beginPath(); g.moveTo(84, SH - 494); g.lineTo(84, SH - 438); g.lineTo(128, SH - 466); g.closePath(); g.fill();
-      g.font = F(800, 80); g.fillStyle = PAPER; ['Designed for', 'the scroll.'].forEach((s, i) => g.fillText(s, 40, SH - 300 + i * 84));
+      g.font = F(800, 80); g.fillStyle = PAPER; ['Made for', 'the scroll.'].forEach((s, i) => g.fillText(s, 40, SH - 300 + i * 84));
       g.fillStyle = 'rgba(244,241,234,.3)'; g.fillRect(44, SH - 120, SW - 88, 6); g.fillStyle = HOT; g.fillRect(44, SH - 120, (SW - 88) * (.18 + .5 * ease(t / 1.8)), 6);
       mono('TIKTOK · REELS · SHORTS', 44, SH - 66, PAPER, 20);
     },
@@ -245,7 +247,8 @@ async function init() {
     if (!born) { born = true; phone.visible = true; P.x = 0; P.y = -H * .9; }
     if (p.s !== cur) { prev = cur; prevT = tScr; turn += reduced ? 0 : (p.s > cur ? -1 : 1); cur = p.s; mix = 0; tScr = 0; }
     tScr += dt; if (mix < 1) mix = Math.min(1, mix + dt * 2.2);
-    if ((mix < 1 || tScr < 1.9) && (fr++ & 1)) paint();
+    const live = cur === 2 && !reduced; if (live && vid.paused) vid.play().catch(() => {}); else if (!live && !vid.paused) vid.pause();
+    if ((mix < 1 || tScr < 1.9 || (live && vid.readyState >= 2)) && (fr++ & 1)) paint();
     sv += ((scrollY - sy) / Math.max(dt, .001) - sv) * .2; sy = scrollY;
     const lean = reduced ? 0 : Math.max(-.35, Math.min(.35, sv * .0002));
     if (!coarse && !drag) { const h = ptr.in && !document.body.classList.contains('locked') && hit(); if (h !== hover) { hover = h; document.body.classList.toggle('can-grab', h); } }
