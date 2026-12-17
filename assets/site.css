@@ -765,3 +765,14 @@ html[data-hs="3"] .hero-tabs [data-h="3"] i{animation:seg3 4.6s linear forwards}
 @media(prefers-reduced-motion:reduce){.hero-tabs i,.scroll-cue i::after{animation:none!important}}
 .hero-tabs span{position:relative}
 .hero-tabs i{position:absolute;left:0;right:0;top:0;margin:0}
+
+/* hero type: Geist */
+@font-face{font-family:"Geist";src:url(fonts/geist.woff2) format("woff2");font-weight:100 900;font-display:swap}
+.name{font-family:"Geist",var(--sans);font-weight:600;font-stretch:100%;letter-spacing:-.06em;line-height:.86;font-size:min(11.6vw,24vh)}
+.hero-meta,.hero-tabs span,.scroll-cue{font-family:"Geist",var(--sans);font-weight:500}
+.hero-meta{font-size:12.5px;letter-spacing:.16em;color:rgba(244,241,234,.7)}
+.hero-tabs span{font-size:11px;letter-spacing:.14em}
+.scroll-cue{font-size:11.5px;letter-spacing:.2em}
+.hero-line{font-family:"Geist",var(--sans);font-weight:400;letter-spacing:-.015em}
+.ld-brand,.brand.glass{font-family:"Geist",var(--sans);font-weight:600;font-stretch:100%;letter-spacing:-.03em}
+@media(max-width:900px){.name{font-size:21.5vw}.hero-meta{font-size:10px;letter-spacing:.14em}.hero-tabs span{font-size:9.5px;letter-spacing:.1em}.scroll-cue{font-size:10.5px}}
