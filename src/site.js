@@ -76,7 +76,7 @@ import Lenis from 'lenis';
     if (n === step) return; step = n; root.dataset.step = n; disc.dataset.step = n;
     panels.forEach((p, i) => { p.classList.toggle('is-on', i === n); p.inert = i !== n; });
     counts.forEach((c, i) => c.classList.toggle('on', i === n));
-    chips.forEach(c => c.classList.toggle('on', +c.dataset.s === n));
+
   };
   const onScroll = () => {
     queued = false;
@@ -86,6 +86,7 @@ import Lenis from 'lenis';
     const r = disc.getBoundingClientRect(), span = r.height - vh;
     const p = span > 0 ? Math.min(.999, Math.max(0, -r.top / span)) : 0;
     setStep(Math.floor(p * 3)); window.__lp = p * 3 - Math.floor(p * 3);
+    chips.forEach(c => c.classList.toggle('on', +c.dataset.s === step && (reduced || (window.__lp > +c.dataset.at && window.__lp < .94))));
     if (r.bottom > 0 && r.top < vh) {
       words.forEach((w, i) => w.style.transform = `translate3d(${(i % 2 ? -46 + p * 40 : -p * 40).toFixed(2)}%,0,0)`);
       if (rail) rail.style.transform = `scaleX(${p.toFixed(3)})`;
