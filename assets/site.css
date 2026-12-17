@@ -664,3 +664,9 @@ html.loading{overflow:hidden}
 .about-copy>p.big{font-size:clamp(18px,1.5vw,23px);line-height:1.42;font-weight:500;letter-spacing:-.01em;max-width:40ch}
 .about-copy>p{font-size:16px;line-height:1.65}
 @media(max-width:900px){.about-copy>p.big{font-size:17px;line-height:1.5}.about-copy>p{font-size:15px}.about-copy{margin-top:4px}}
+
+/* chapters: longer, and more happens as you scroll each one */
+.js .disc{height:1000vh}
+.chip.on{transition-delay:0s}
+.chip{transition:opacity .6s,scale .9s cubic-bezier(.3,1.4,.4,1)}
+@media(max-width:900px){.js .disc{height:900vh}}

@@ -170,10 +170,10 @@ async function init() {
       });
     },
   ];
-  let cur = 0, prev = 0, mix = 1, tScr = 0, prevT = 9;
+  let cur = 0, prev = 0, mix = 1, tScr = 0, prevT = 9, curT = 0, lastT = -1;
   const paint = () => {
     g.setTransform(K, 0, 0, K, 0, 0); g.globalAlpha = 1; g.textBaseline = 'alphabetic'; g.textAlign = 'left';
-    if (mix < .5) screens[prev](prevT); else screens[cur](tScr);
+    if (mix < .5) screens[prev](prevT); else screens[cur](curT);
     g.globalAlpha = 1;
     if (mix < 1) { g.fillStyle = `rgba(11,11,12,${Math.sin(mix * Math.PI)})`; g.fillRect(0, 0, SW, SH); }
     scrTex.needsUpdate = true;
@@ -245,10 +245,12 @@ async function init() {
     wasNear = true;
     const t = (now - t0) / 1000, p = pose();
     if (!born) { if (!window.__go) return; born = true; phone.visible = true; P.x = 0; P.y = -H * 1.05; S = .55; }
-    if (p.s !== cur) { prev = cur; prevT = tScr; turn += reduced ? 0 : (p.s > cur ? -1 : 1); cur = p.s; mix = 0; tScr = 0; }
+    if (p.s !== cur) { prev = cur; prevT = curT; turn += reduced ? 0 : (p.s > cur ? -1 : 1); cur = p.s; mix = 0; tScr = 0; }
     tScr += dt; if (mix < 1) mix = Math.min(1, mix + dt * 2.2);
+    const lpN = window.__lp || 0, scrub = (cur === 1 || cur === 3) && !reduced;
+    curT = scrub ? .12 + lpN * 2.3 : tScr; const moved = scrub && Math.abs(curT - lastT) > .006;
     const live = cur === 2 && !reduced; if (live && vid.paused) vid.play().catch(() => {}); else if (!live && !vid.paused) vid.pause();
-    if ((mix < 1 || tScr < 1.9 || (live && vid.readyState >= 2)) && (fr++ & 1)) paint();
+    if ((mix < 1 || (!scrub && tScr < 1.9) || moved || (live && vid.readyState >= 2)) && (fr++ & 1)) { paint(); lastT = curT; }
     sv += ((scrollY - sy) / Math.max(dt, .001) - sv) * .2; sy = scrollY;
     const lean = reduced ? 0 : Math.max(-.35, Math.min(.35, sv * .0002));
     if (!coarse && !drag) { const h = ptr.in && !document.body.classList.contains('locked') && hit(); if (h !== hover) { hover = h; document.body.classList.toggle('can-grab', h); } }
@@ -258,15 +260,15 @@ async function init() {
     let tx = 0, ty = 0, rx = p.rx + lean + U.x, ry = p.ry + turn * TAU + U.y, rz = p.rz;
     if (!reduced) { ty += Math.sin(t * .9) * .07; rz += Math.sin(t * .6) * .02; rx += Math.sin(t * .7) * .025; }
     if (!reduced) {
-      if (s.name === 'disc') { const lp = (window.__lp || 0) - .5; ry += lp * .75; rx -= lp * .14; ty -= lp * .3; }
+      if (s.name === 'disc') { const lp = lpN - .5; ry += lp * 1.25; rx -= lp * .2 + Math.sin(lpN * Math.PI) * .06; ty -= lp * .42; tx += Math.sin(lpN * Math.PI * 2) * .1; rz += lp * .08; }
       else if (s.name === 'hero') { const hp = Math.min(1, Math.max(0, scrollY / innerHeight)); ry += hp * 1.3; rx += hp * .25; }
     }
     if (!coarse && ptr.in && !reduced && !drag) { ry += ptr.x * .22; rx -= ptr.y * .14; tx += ptr.x * .08; }
     V.x = sp(P.x, V.x, tx, 70, 14, dt); V.y = sp(P.y, V.y, ty, 70, 14, dt); P.x += V.x * dt; P.y += V.y * dt;
     RV.x = sp(Rt.x, RV.x, rx, 60, 11, dt); RV.y = sp(Rt.y, RV.y, ry, 24, 7.6, dt); RV.z = sp(Rt.z, RV.z, rz, 60, 11, dt);
     Rt.x += RV.x * dt; Rt.y += RV.y * dt; Rt.z += RV.z * dt;
-    SV = sp(S, SV, fit * (hover || drag ? 1.03 : 1), 80, 14, dt); S += SV * dt;
-    EXV = sp(EX, EXV, p.ex || 0, 50, 10, dt); EX += EXV * dt; const e = Math.max(0, EX);
+    SV = sp(S, SV, fit * (hover || drag ? 1.03 : 1) * (s.name === 'disc' && !reduced ? .94 + Math.sin(lpN * Math.PI) * .1 : 1), 80, 14, dt); S += SV * dt;
+    const open = Math.min(1, Math.max(0, (lpN - .16) / .5)); EXV = sp(EX, EXV, (p.ex || 0) * (reduced ? 1 : open * open * (3 - 2 * open)), 50, 10, dt); EX += EXV * dt; const e = Math.max(0, EX);
     GL += ((p.gl || 0) - GL) * Math.min(1, dt * 4);
     colT.set(p.c); col.lerp(colT, Math.min(1, dt * 5)); bodyMat.color.copy(col);
 
