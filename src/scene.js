@@ -216,7 +216,7 @@ async function init() {
     if (active) origin.set(active.x, active.y);
   };
   const POSES = {
-    hero: { rx: -.1, ry: -.42, rz: .1, c: 0x202226, gl: .55, s: 0, k: .8 },
+    hero: { rx: -.07, ry: -.38, rz: .06, c: 0x202226, gl: .42, s: 0, k: 1.04 },
     d0: { rx: -.04, ry: -.4, rz: .04, c: 0x0c0c0e, gl: 0, s: 1, k: 1 },
     d1: { rx: -.02, ry: .4, rz: -.05, c: 0xff4b14, gl: .4, s: 2, k: 1 },
     d2: { rx: -.26, ry: -.74, rz: .12, c: 0xd6d4ce, gl: 0, s: 3, k: .8, ex: 1 },
@@ -250,7 +250,7 @@ async function init() {
 
   /* ---------- loop ---------- */
   const sp = (x, v, target, k, c, dt) => v + ((target - x) * k - v * c) * dt;
-  let fr = 0, last = performance.now(), t0 = last, sy = scrollY, sv = 0, shown = false, wasNear = true;
+  let heroT = 0, fr = 0, last = performance.now(), t0 = last, sy = scrollY, sv = 0, shown = false, wasNear = true;
   const frame = now => {
     requestAnimationFrame(frame);
     const dt = Math.min(.034, (now - last) / 1000); last = now; if (document.hidden) return;
@@ -259,9 +259,13 @@ async function init() {
     wasNear = true;
     const t = (now - t0) / 1000, p = pose();
     if (!born) { if (!window.__go) return; born = true; phone.visible = true; P.x = 0; P.y = -H * 1.05; S = .55; }
-    if (p.s !== cur) { prev = cur; prevT = curT; turn += reduced ? 0 : (p.s > cur ? -1 : 1); cur = p.s; mix = 0; tScr = 0; }
+    // in the hero the phone presents all three disciplines in turn, one smooth spin per change
+    const inHero = active.name === 'hero' && !reduced && scrollY < innerHeight * .35;
+    if (active.name !== 'hero') heroT = 0; else heroT += dt;
+    const want = inHero ? [0, 1, 2, 3][Math.floor(heroT / 4.6) % 4] : p.s;
+    if (want !== cur) { prev = cur; prevT = curT; turn += reduced ? 0 : (inHero || want > cur ? -1 : 1); cur = want; mix = 0; tScr = 0; root.dataset.hs = cur; }
     tScr += dt; if (mix < 1) mix = Math.min(1, mix + dt * 2.2);
-    const lpN = window.__lp || 0, scrub = (cur === 1 || cur === 3) && !reduced;
+    const lpN = window.__lp || 0, scrub = (cur === 1 || cur === 3) && !reduced && active.name === 'disc';
     curT = scrub ? .12 + lpN * 2.3 : tScr; const moved = scrub && Math.abs(curT - lastT) > .006;
     const live = cur === 2 && !reduced; if (live && vid.paused) vid.play().catch(() => {}); else if (!live && !vid.paused) vid.pause();
     if ((mix < 1 || (!scrub && tScr < 1.9) || moved || (live && vid.readyState >= 2)) && (fr++ & 1)) { paint(); lastT = curT; }
@@ -291,7 +295,7 @@ async function init() {
     glass.position.z = FZ + .004 + e * 1.3; glassEdge.material.opacity = Math.min(.07, e * .07);
     glow.position.set(phone.position.x, phone.position.y, -2); glow.scale.setScalar(S * 6.4); glow.material.opacity = GL;
     // orbit lives in the hero only: it opens with the entrance and widens away on scroll
-    const hp2 = s.name === 'hero' ? Math.min(1, Math.max(0, scrollY / (innerHeight * .7))) : 1, oOn = s.name === 'hero' && born;
+    const hp2 = s.name === 'hero' ? Math.min(1, Math.max(0, scrollY / (innerHeight * .7))) : 1, oOn = false;
     OV = sp(OS, OV, oOn ? 1 : 0, 26, 8.5, dt); OS += OV * dt; const os = Math.max(0, OS);
     orbit.visible = os > .01;
     if (orbit.visible) {
