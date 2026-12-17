@@ -738,3 +738,5 @@ html:not(.gl) .sat{display:none}
   .hero-line.glass{left:50%;translate:-50% 0;bottom:74px;width:max-content;max-width:calc(100% - 32px);text-align:center;font-size:13.5px;padding:11px 16px;border-radius:18px}
   .scroll-cue{left:50%;right:auto;translate:-50% 0;bottom:18px}
 }
+.hero-meta{display:block;max-width:46ch;line-height:1.7;color:var(--soft)}
+@media(max-width:900px){.hero-meta{max-width:32ch;font-size:10px}}
