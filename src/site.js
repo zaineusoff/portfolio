@@ -2,8 +2,31 @@ import Lenis from 'lenis';
 (() => {
   const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const root = document.documentElement;
-  requestAnimationFrame(() => requestAnimationFrame(() => root.classList.add('ready')));
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches, fine = matchMedia('(hover:hover) and (pointer:fine)').matches;
+
+  /* loader: counts real loading to 100, then lifts away and lets the hero start */
+  const loader = $('#loader'), veil = $('#veil');
+  const start = () => { root.classList.add('ready'); window.__go = true; };
+  if (!loader || reduced) { loader && loader.remove(); veil && veil.remove(); requestAnimationFrame(() => requestAnimationFrame(start)); }
+  else {
+    root.classList.add('loading');
+    const num = $('#ldn'), bar = $('#ldb'), t0 = performance.now();
+    let target = 12, shown = 0;
+    document.fonts.ready.then(() => target += 24);
+    if (document.readyState === 'complete') target += 24; else addEventListener('load', () => target += 24, { once: true });
+    const tick = now => {
+      const el = now - t0;
+      if (window.__sceneReady || el > 7000) target = 100;
+      const cap = Math.min(target, el / 1700 * 100);
+      shown += (cap - shown) * .11; if (cap >= 100 && shown > 99.3) shown = 100;
+      num.textContent = Math.round(shown); bar.style.transform = `scaleX(${(shown / 100).toFixed(3)})`;
+      if (shown < 100) return requestAnimationFrame(tick);
+      setTimeout(() => { loader.classList.add('out'); veil.classList.add('out'); }, 260);
+      setTimeout(() => { start(); root.classList.remove('loading'); }, 880);
+      setTimeout(() => { loader.remove(); veil.remove(); }, 2400);
+    };
+    requestAnimationFrame(tick);
+  }
 
   /* smooth wheel scrolling on desktop; touch keeps native momentum */
   let lenis = null;
@@ -123,7 +146,7 @@ import Lenis from 'lenis';
       <p>Implemented a data-driven framework to prevent welfare fund misallocation across three DUN constituencies.</p>
       <ul><li>Saved 35% of community allocation from leakages.</li></ul>` }
   };
-  const videos = { reel: ['Who is Zain', 'Introduction'], blanco: ['Blanco', 'Commercial film'], 'golden-jaguar': ['Golden Jaguar', 'Commercial film'], igoodco: ['iGoodCo', 'Commercial film'] };
+  const videos = { blanco: ['Blanco', 'Commercial film'], 'golden-jaguar': ['Golden Jaguar', 'Commercial film'], igoodco: ['iGoodCo', 'Commercial film'] };
   let opener;
   const open = (t, l, el, cls) => { opener = el; title.textContent = t; label.textContent = l; dlg.className = cls || ''; dlg.showModal(); dlg.scrollTop = 0; lock(true); };
   document.addEventListener('click', e => {

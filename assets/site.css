@@ -624,3 +624,31 @@ dialog.is-video #dlg-body{padding:0 10px 10px}
 }
 .reach a>span{font-family:var(--sans)!important;text-transform:none!important;letter-spacing:0!important;font-size:inherit!important;color:inherit!important}
 @media(max-width:900px){.js .disc-count{display:none}.disc-rail{bottom:84px}}
+
+/* ===== loader ===== */
+.loader,.ld-veil{display:none}
+.js .loader,.js .ld-veil{display:block;position:fixed;inset:0;height:100lvh}
+.ld-veil{z-index:199;background:linear-gradient(180deg,#FF4B14,#FF8A4C);transition:clip-path 1.05s cubic-bezier(.76,0,.18,1) .2s;clip-path:inset(0 0 0 0)}
+.loader{z-index:200;background:#0B0B0C;color:#F4F1EA;transition:clip-path 1.05s cubic-bezier(.76,0,.18,1) .08s;clip-path:inset(0 0 0 0)}
+.loader.out,.ld-veil.out{clip-path:inset(0 0 100% 0)}
+.ld-brand{position:absolute;left:var(--pad);top:26px;font-weight:800;font-stretch:112%;font-size:19px;letter-spacing:-.02em}
+.ld-brand b{opacity:.55}
+.ld-tag{position:absolute;right:var(--pad);top:30px;font:500 12px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:#8E8A80}
+.ld-num{position:absolute;left:var(--pad);bottom:calc(clamp(22px,4vh,44px) + 18px);overflow:hidden;line-height:.8;padding-top:.06em}
+.ld-num span{display:block;font-weight:800;font-stretch:78%;font-size:min(34vw,46vh);letter-spacing:-.04em;font-variant-numeric:tabular-nums;transition:transform .75s cubic-bezier(.76,0,.18,1)}
+.ld-num span::after{content:"%";font-size:.28em;font-stretch:100%;vertical-align:top;margin-left:.08em;color:#FF4B14;letter-spacing:0}
+.loader.out .ld-num span{transform:translateY(-112%)}
+.ld-bar{position:absolute;left:var(--pad);right:var(--pad);bottom:clamp(22px,4vh,44px);height:2px;background:rgba(244,241,234,.14)}
+.ld-bar b{display:block;height:100%;background:#FF4B14;transform-origin:left;transform:scaleX(0)}
+.loader .ld-brand,.loader .ld-tag,.loader .ld-bar{transition:opacity .4s}
+.loader.out .ld-brand,.loader.out .ld-tag,.loader.out .ld-bar{opacity:0}
+html.loading{overflow:hidden}
+/* hero waits for the curtain, then arrives in order */
+.js:not(.ready) .nav{transform:translateY(-170%)}
+.js .hero-meta,.js .hero-foot,.js .scroll-cue{opacity:0;transition:opacity .9s var(--ease) .55s,transform 1s cubic-bezier(.16,1,.3,1) .55s}
+.js .hero-meta,.js .hero-foot{transform:translateY(18px)}
+.js.ready .hero-meta,.js.ready .hero-foot{opacity:1;transform:none}
+.js.ready:not(.scrolled) .scroll-cue{opacity:1;transition-delay:1s}
+.nav{transition:transform .9s cubic-bezier(.16,1,.3,1) .25s}
+.film-rail{grid-template-columns:repeat(3,minmax(0,1fr));max-width:1080px}
+@media(max-width:900px){.ld-num span{font-size:44vw}.film-rail{max-width:none}}

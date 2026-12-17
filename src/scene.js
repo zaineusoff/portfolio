@@ -11,7 +11,7 @@ const PW = 1.5, PH = 3.1, R = .26, TAU = Math.PI * 2;
 
 let renderer;
 try { renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: 'high-performance' }); } catch (e) { renderer = null; }
-if (renderer) init();
+if (renderer) init(); else window.__sceneReady = true;
 
 function rr(w, h, r) {
   const s = new THREE.Shape(), x = -w / 2, y = -h / 2;
@@ -48,7 +48,7 @@ async function init() {
   const load = src => new Promise(res => { const i = new Image(); i.onload = () => res(i); i.onerror = () => res(null); i.src = src; });
   const [imgPortrait, imgOnset] = await Promise.all([load('assets/img/portrait-dark.webp'), load('assets/img/onset.webp')]);
 
-  const vid = document.createElement('video'); vid.muted = true; vid.loop = true; vid.playsInline = true; vid.preload = 'auto'; vid.src = 'assets/video/preview-reel.mp4';
+  const vid = document.createElement('video'); vid.muted = true; vid.loop = true; vid.playsInline = true; vid.preload = 'auto'; vid.src = 'assets/video/preview-blanco.mp4';
 
   /* ---------- phone ---------- */
   const phone = new THREE.Group(); phone.visible = false; scene.add(phone);
@@ -244,7 +244,7 @@ async function init() {
     if (!active || !active.near) { if (wasNear) { renderer.clear(); wasNear = false; } return; }
     wasNear = true;
     const t = (now - t0) / 1000, p = pose();
-    if (!born) { born = true; phone.visible = true; P.x = 0; P.y = -H * .9; }
+    if (!born) { if (!window.__go) return; born = true; phone.visible = true; P.x = 0; P.y = -H * 1.05; S = .55; }
     if (p.s !== cur) { prev = cur; prevT = tScr; turn += reduced ? 0 : (p.s > cur ? -1 : 1); cur = p.s; mix = 0; tScr = 0; }
     tScr += dt; if (mix < 1) mix = Math.min(1, mix + dt * 2.2);
     const live = cur === 2 && !reduced; if (live && vid.paused) vid.play().catch(() => {}); else if (!live && !vid.paused) vid.pause();
@@ -277,6 +277,8 @@ async function init() {
     renderer.render(scene, camera);
     if (!shown) { shown = true; root.classList.add('gl'); }
   };
+  phone.visible = true; try { renderer.compile(scene, camera); } catch (e) {} phone.visible = false;
+  window.__sceneReady = true;
   requestAnimationFrame(frame);
   canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); root.classList.remove('gl'); });
   canvas.addEventListener('webglcontextrestored', () => root.classList.add('gl'));
