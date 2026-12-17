@@ -27,7 +27,7 @@ function flat(w, h, r) {
 }
 
 async function init() {
-  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
+  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 1.5));
   renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.1;
   const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(32, 1, .1, 60);
   camera.position.z = 12;
@@ -65,11 +65,12 @@ async function init() {
   }
   const dot = new THREE.Mesh(new THREE.PlaneGeometry(.16, .16), new THREE.MeshBasicMaterial({ color: HOT, toneMapped: false }));
   dot.rotation.y = Math.PI; dot.position.set(0, -.2, -FZ - .001); phone.add(dot);
+  const proxy = new THREE.Mesh(new THREE.BoxGeometry(PW, PH, .24), new THREE.MeshBasicMaterial({ visible: false })); phone.add(proxy);
   const keyBtn = new THREE.Mesh(new THREE.BoxGeometry(.025, .36, .05), bodyMat); keyBtn.position.set(PW / 2 - .012, .55, 0); phone.add(keyBtn);
 
   // front layers
   const SW = 640, SH = Math.round(SW * (PH - .16) / (PW - .16));
-  const scr = document.createElement('canvas'); scr.width = SW; scr.height = SH; const g = scr.getContext('2d');
+  const K = .8, scr = document.createElement('canvas'); scr.width = Math.round(SW * K); scr.height = Math.round(SH * K); const g = scr.getContext('2d');
   const scrTex = new THREE.CanvasTexture(scr); scrTex.colorSpace = THREE.SRGBColorSpace; scrTex.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
   const screenG = new THREE.Group(); phone.add(screenG);
   const bezel = new THREE.Mesh(flat(PW - .05, PH - .05, R - .025), new THREE.MeshBasicMaterial({ color: 0x020203 })); bezel.position.z = FZ; screenG.add(bezel);
@@ -169,7 +170,7 @@ async function init() {
   ];
   let cur = 0, prev = 0, mix = 1, tScr = 0, prevT = 9;
   const paint = () => {
-    g.globalAlpha = 1; g.textBaseline = 'alphabetic'; g.textAlign = 'left';
+    g.setTransform(K, 0, 0, K, 0, 0); g.globalAlpha = 1; g.textBaseline = 'alphabetic'; g.textAlign = 'left';
     if (mix < .5) screens[prev](prevT); else screens[cur](tScr);
     g.globalAlpha = 1;
     if (mix < 1) { g.fillStyle = `rgba(11,11,12,${Math.sin(mix * Math.PI)})`; g.fillRect(0, 0, SW, SH); }
@@ -211,7 +212,7 @@ async function init() {
   const ray = new THREE.Raycaster(), ndc = new THREE.Vector2(), ptr = { x: 0, y: 0, in: false };
   const U = { x: 0, y: 0, vx: 0, vy: 0 }; let drag = null, hover = false, eat = false;
   const setPtr = e => { ptr.x = e.clientX / cw * 2 - 1; ptr.y = -(e.clientY / ch * 2 - 1); ptr.in = true; };
-  const hit = () => { if (!phone.visible) return false; ndc.set(ptr.x, ptr.y); ray.setFromCamera(ndc, camera); return ray.intersectObject(phone, true).length > 0; };
+  const hit = () => { if (!phone.visible) return false; ndc.set(ptr.x, ptr.y); ray.setFromCamera(ndc, camera); return ray.intersectObject(proxy, false).length > 0; };
   const blocked = e => !active || !active.near || e.target.closest('.nav,.menu,dialog') || document.body.classList.contains('locked');
   addEventListener('pointermove', e => {
     setPtr(e);
@@ -233,7 +234,7 @@ async function init() {
 
   /* ---------- loop ---------- */
   const sp = (x, v, target, k, c, dt) => v + ((target - x) * k - v * c) * dt;
-  let last = performance.now(), t0 = last, sy = scrollY, sv = 0, shown = false, wasNear = true;
+  let fr = 0, last = performance.now(), t0 = last, sy = scrollY, sv = 0, shown = false, wasNear = true;
   const frame = now => {
     requestAnimationFrame(frame);
     const dt = Math.min(.034, (now - last) / 1000); last = now; if (document.hidden) return;
@@ -244,7 +245,7 @@ async function init() {
     if (!born) { born = true; phone.visible = true; P.x = 0; P.y = -H * .9; }
     if (p.s !== cur) { prev = cur; prevT = tScr; turn += reduced ? 0 : (p.s > cur ? -1 : 1); cur = p.s; mix = 0; tScr = 0; }
     tScr += dt; if (mix < 1) mix = Math.min(1, mix + dt * 2.2);
-    if (mix < 1 || tScr < 2.2) paint();
+    if ((mix < 1 || tScr < 1.9) && (fr++ & 1)) paint();
     sv += ((scrollY - sy) / Math.max(dt, .001) - sv) * .2; sy = scrollY;
     const lean = reduced ? 0 : Math.max(-.35, Math.min(.35, sv * .0002));
     if (!coarse && !drag) { const h = ptr.in && !document.body.classList.contains('locked') && hit(); if (h !== hover) { hover = h; document.body.classList.toggle('can-grab', h); } }
@@ -253,6 +254,10 @@ async function init() {
     const s = active, fit = Math.min(s.h * .8 / PH, s.w * .74 / (PW * 1.3)) * p.k;
     let tx = 0, ty = 0, rx = p.rx + lean + U.x, ry = p.ry + turn * TAU + U.y, rz = p.rz;
     if (!reduced) { ty += Math.sin(t * .9) * .07; rz += Math.sin(t * .6) * .02; rx += Math.sin(t * .7) * .025; }
+    if (!reduced) {
+      if (s.name === 'disc') { const lp = (window.__lp || 0) - .5; ry += lp * .75; rx -= lp * .14; ty -= lp * .3; }
+      else if (s.name === 'hero') { const hp = Math.min(1, Math.max(0, scrollY / innerHeight)); ry += hp * 1.3; rx += hp * .25; }
+    }
     if (!coarse && ptr.in && !reduced && !drag) { ry += ptr.x * .22; rx -= ptr.y * .14; tx += ptr.x * .08; }
     V.x = sp(P.x, V.x, tx, 70, 14, dt); V.y = sp(P.y, V.y, ty, 70, 14, dt); P.x += V.x * dt; P.y += V.y * dt;
     RV.x = sp(Rt.x, RV.x, rx, 60, 11, dt); RV.y = sp(Rt.y, RV.y, ry, 24, 7.6, dt); RV.z = sp(Rt.z, RV.z, rz, 60, 11, dt);

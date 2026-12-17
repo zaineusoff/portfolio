@@ -19,9 +19,10 @@
 <body>
 <a class="skip" href="#work">Skip to the work</a>
 
+<div class="orbs" aria-hidden="true"><i></i><i></i><i></i></div>
 <canvas id="gl" aria-hidden="true"></canvas>
 
-<header class="nav" id="nav">
+<header class="nav glass" id="nav">
   <a class="brand" href="#top" aria-label="Zain.El, back to top">Zain<b>.El</b></a>
   <nav class="nav-links" aria-label="Main">
     <a href="#work">Work</a>
@@ -29,7 +30,7 @@
     <a href="#about">About</a>
     <a href="#experience">Experience</a>
   </nav>
-  <a class="nav-cta" href="#contact">Let’s talk</a>
+  <a class="nav-cta glass" href="#contact">Let’s talk</a>
   <button class="menu-btn" id="menuBtn" type="button" aria-expanded="false" aria-controls="menu">Menu</button>
 </header>
 <div class="menu" id="menu" hidden>
@@ -51,7 +52,8 @@
     <p class="hero-meta"><span>Portfolio 2026</span><span>Malaysia · Singapore</span></p>
     <h1 class="name" aria-label="Zain.El"><span class="ln"><span>Zain</span></span><span class="ln"><span><i>.</i>El</span></span></h1>
     <div class="hero-foot">
-      <p class="hero-line">Marketing strategist who also shoots the film and builds the site.</p>
+      <div><p class="hero-line">Marketing strategist who also shoots the film and builds the site.</p>
+      <p class="hero-cta"><a class="btn glass" href="#work">See the work</a><a class="btn glass btn-quiet" href="#contact">Let’s talk</a></p></div>
       <p class="hint" id="hint"><span class="hint-mouse">Drag the phone to spin it.</span><span class="hint-touch">Swipe the phone to spin it.</span></p>
     </div>
   </div>
@@ -60,7 +62,23 @@
 <!-- DISCIPLINES -->
 <section class="disc" id="disciplines" aria-label="Three disciplines">
   <div class="disc-sticky">
-    <div class="disc-stage" data-stage="disc" aria-hidden="true"></div>
+    <div class="disc-bg" aria-hidden="true">
+      <p class="disc-word" data-s="0">Strategy · Make brands matter · Strategy · Make brands matter ·</p>
+      <p class="disc-word" data-s="0">Growth · Performance · Brand · Growth · Performance · Brand ·</p>
+      <p class="disc-word" data-s="1">Content · Stories that move · Content · Stories that move ·</p>
+      <p class="disc-word" data-s="1">Direct · Shoot · Edit · Direct · Shoot · Edit · Direct ·</p>
+      <p class="disc-word" data-s="2">Build · Ideas become products · Build · Ideas become products ·</p>
+      <p class="disc-word" data-s="2">Web · Apps · Automation · Web · Apps · Automation ·</p>
+    </div>
+    <div class="disc-stage" data-stage="disc" aria-hidden="true">
+      <span class="chip glass" data-s="0" data-d="1.4" style="left:8%;top:5%"><b>+24.0%</b>monthly revenue</span>
+      <span class="chip glass" data-s="0" data-d=".7" style="right:0;top:62%"><b>17,779</b>orders</span>
+      <span class="chip glass" data-s="1" data-d="1.4" style="left:4%;top:60%"><b>9:16</b>vertical first</span>
+      <span class="chip glass" data-s="1" data-d=".7" style="right:2%;top:22%"><b>3</b>commercial films</span>
+      <span class="chip glass" data-s="2" data-d="1.4" style="left:0;top:20%"><b>Web</b>sites that sell</span>
+      <span class="chip glass" data-s="2" data-d=".7" style="right:4%;top:66%"><b>Apps</b>and automation</span>
+    </div>
+    <div class="disc-rail" aria-hidden="true"><i></i></div>
     <div class="disc-text">
       <ol class="disc-count" aria-hidden="true"><li>01</li><li>02</li><li>03</li></ol>
       <article class="panel is-on" data-panel="0">
@@ -93,12 +111,12 @@
 <section class="work wrap" id="work">
   <header class="sec-head"><p class="kicker">Selected marketing work</p><h2>Numbers first, then the story.</h2></header>
 
-  <article class="case-main">
+  <article class="case-main glass">
     <div class="case-main-copy">
       <p class="tag">E-commerce · Performance</p>
       <h3>Turning traffic into revenue</h3>
       <p>Scaling monthly online sales through conversion optimisation, creative testing and a better traffic strategy.</p>
-      <button class="btn" type="button" data-case="ecom">Open the case study</button>
+      <button class="btn glass" type="button" data-case="ecom">Open the case study</button>
     </div>
     <div class="bars" id="bars">
       <div class="bar" style="--v:.806"><span class="bar-val">RM488,555</span><i></i><span class="bar-cap">Before · 14,798 orders</span></div>
@@ -128,7 +146,7 @@
         <p class="tag">Vertical content · 9:16</p>
         <h3>Designed for the scroll</h3>
         <p>Vertical content for TikTok, Reels and Shorts. Brand storytelling, event coverage and personal branding, edited fast to hold attention.</p>
-        <button class="btn btn-light" type="button" data-video="youtube">Watch the reel</button>
+        <button class="btn glass" type="button" data-video="youtube">Watch the reel</button>
       </div>
     </div>
     <ul class="film-list">
@@ -142,7 +160,7 @@
 <!-- LAB -->
 <section class="lab wrap" id="playground">
   <header class="sec-head"><p class="kicker">Playground</p><h2>What if conversion went up?</h2></header>
-  <div class="lab-grid">
+  <div class="lab-grid glass">
     <div class="lab-controls">
       <label for="traffic"><span>Monthly visitors</span><output id="traffic-value" for="traffic"></output></label>
       <input id="traffic" type="range" min="1000" max="100000" step="1000" value="20000">
@@ -231,7 +249,7 @@
 
 </main>
 
-<dialog id="dlg" aria-labelledby="dlg-title">
+<dialog id="dlg" class="" aria-labelledby="dlg-title">
   <div class="dlg-head"><div><p class="tag" id="dlg-label"></p><h3 id="dlg-title"></h3></div><button class="dlg-x" type="button" aria-label="Close">Close</button></div>
   <div id="dlg-body"></div>
 </dialog>
