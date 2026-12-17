@@ -735,3 +735,33 @@ html:not(.gl) .hero-tabs{display:none}
   .hero-line{margin-top:10px;font-size:15.5px}
   .scroll-cue{left:50%;translate:-50% 0}
 }
+
+/* hero foot: no pills. Thin timed bars for the phone's four screens, and a plain scroll line */
+.hero-tabs{display:grid;grid-template-columns:repeat(4,72px);gap:10px;padding:0;border-radius:0;background:none;border:0;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+.hero-tabs span{padding:0;border-radius:0;background:none!important;box-shadow:none!important;font:500 10px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:rgba(244,241,234,.38);text-align:left;transition:color .5s}
+.hero-tabs span::before{content:"";display:block;height:2px;margin-bottom:10px;background:rgba(244,241,234,.16)}
+.hero-tabs i{display:block;height:2px;margin-bottom:-2px;background:var(--hot);transform-origin:left;transform:scaleX(0);position:relative;z-index:1}
+html[data-hs="0"] .hero-tabs [data-h="0"],html:not([data-hs]) .hero-tabs [data-h="0"],html[data-hs="1"] .hero-tabs [data-h="1"],html[data-hs="2"] .hero-tabs [data-h="2"],html[data-hs="3"] .hero-tabs [data-h="3"]{color:#F4F1EA}
+html[data-hs="0"] .hero-tabs [data-h="0"] i,html:not([data-hs]) .hero-tabs [data-h="0"] i{animation:seg0 4.6s linear forwards}
+html[data-hs="1"] .hero-tabs [data-h="1"] i{animation:seg1 4.6s linear forwards}
+html[data-hs="2"] .hero-tabs [data-h="2"] i{animation:seg2 4.6s linear forwards}
+html[data-hs="3"] .hero-tabs [data-h="3"] i{animation:seg3 4.6s linear forwards}
+@keyframes seg0{to{transform:scaleX(1)}}@keyframes seg1{to{transform:scaleX(1)}}@keyframes seg2{to{transform:scaleX(1)}}@keyframes seg3{to{transform:scaleX(1)}}
+.hero-tabs{right:calc(24% - 160px)}
+
+.scroll-cue{display:inline-flex;align-items:center;gap:14px;padding:8px 0;border-radius:0;background:none;border:0;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;font:500 11px var(--mono);letter-spacing:.16em;text-transform:uppercase;color:rgba(244,241,234,.72);transition:opacity .5s,color .3s}
+.scroll-cue:hover{color:#fff}
+.scroll-cue i{width:56px;height:1px;border:0;border-radius:0;background:rgba(244,241,234,.22);position:relative;overflow:hidden}
+.scroll-cue i::after{content:"";position:absolute;inset:0;left:0;top:0;width:100%;height:100%;margin:0;border-radius:0;background:var(--hot);animation:cueline 2.2s cubic-bezier(.65,0,.2,1) infinite}
+@keyframes cueline{0%{transform:translateX(-100%)}55%{transform:translateX(0)}100%{transform:translateX(100%)}}
+@media(max-width:900px){
+  .hero-tabs{grid-template-columns:repeat(4,1fr);gap:8px;width:calc(100% - 2*var(--pad) - 24px);left:50%;right:auto;translate:-50% 0;top:calc(53% + 2px)}
+  .hero-tabs span{font-size:9px;letter-spacing:.08em}
+  .scroll-cue{flex-direction:column;gap:10px;bottom:16px;font-size:10px}
+  .scroll-cue i{width:1px;height:30px}
+  @keyframes cueline{0%{transform:translateY(-100%)}55%{transform:translateY(0)}100%{transform:translateY(100%)}}
+  .hero{padding-bottom:96px}
+}
+@media(prefers-reduced-motion:reduce){.hero-tabs i,.scroll-cue i::after{animation:none!important}}
+.hero-tabs span{position:relative}
+.hero-tabs i{position:absolute;left:0;right:0;top:0;margin:0}
