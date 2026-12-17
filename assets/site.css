@@ -307,6 +307,7 @@ main{position:relative;z-index:1}
 .glass::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:-1;background:radial-gradient(60% 90% at var(--mx) var(--my),rgba(255,255,255,.2),transparent 60%);opacity:.75;transition:opacity .3s}
 
 /* nav: floating glass bar */
+.nav.glass{position:fixed}
 .nav{mix-blend-mode:normal;inset:12px auto auto 50%;translate:-50% 0;width:min(1120px,calc(100% - 24px));padding:8px 8px 8px 22px;border-radius:999px;gap:22px;color:var(--ink);pointer-events:auto;background:linear-gradient(135deg,rgba(40,40,44,.55),rgba(22,22,24,.38));transition:transform .6s var(--ease)}
 .nav.away{transform:translateY(-140%)}
 .nav-cta{padding:10px 18px!important;border-radius:999px;background:linear-gradient(135deg,rgba(255,75,20,.95),rgba(255,120,50,.85));color:#0B0B0C;font-weight:600!important;border-color:rgba(255,255,255,.3)}
