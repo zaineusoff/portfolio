@@ -36,9 +36,12 @@ async function init() {
   const key = new THREE.DirectionalLight(0xffffff, 1.6); key.position.set(-4, 5, 6); scene.add(key);
   const rim = new THREE.DirectionalLight(0xff6a3a, 2.2); rim.position.set(5, -2, -4); scene.add(rim);
 
-  let cw = 1, ch = 1, W = 1, H = 1;
+  let cw = 0, ch = 0, W = 1, H = 1;
   const resize = () => {
-    cw = canvas.clientWidth; ch = canvas.clientHeight; renderer.setSize(cw, ch, false);
+    // iOS fires resize every time the browser toolbar slides in or out. The canvas (100lvh) has not changed then,
+    // and re-allocating the drawing buffer mid-scroll is what made the page hitch.
+    const w = canvas.clientWidth, h = canvas.clientHeight; if (w === cw && h === ch) return;
+    cw = w; ch = h; renderer.setSize(cw, ch, false);
     camera.aspect = cw / ch; camera.updateProjectionMatrix();
     H = 2 * camera.position.z * Math.tan(camera.fov * Math.PI / 360); W = H * camera.aspect;
   };
@@ -196,9 +199,16 @@ async function init() {
 
   /* ---------- stages and poses ---------- */
   const stages = [...document.querySelectorAll('[data-stage]')].map(el => ({ el, name: el.dataset.stage, x: 0, y: 0, w: 1, h: 1, vis: 0, near: false }));
+  const sHero = stages.find(s => s.name === 'hero'), sDisc = stages.find(s => s.name === 'disc');
+  const heroEl = document.getElementById('hero'), discEl = document.getElementById('disciplines'), stickyEl = discEl && discEl.querySelector('.disc-sticky');
+  const pair = s => !!sHero && !!sDisc && (s === sHero || s === sDisc);
+  const c01 = x => x < 0 ? 0 : x > 1 ? 1 : x, lerp = (a, b, t) => a + (b - a) * t;
+  const ss = x => { x = c01(x); return x * x * (3 - 2 * x); }, sm = x => { x = c01(x); return x * x * x * (x * (x * 6 - 15) + 10); };
   let active = null; const origin = new THREE.Vector2();
   const P = { x: 0, y: -99, z: 0 }, V = { x: 0, y: 0, z: 0 }, Rt = { x: .4, y: -TAU * .6, z: .3 }, RV = { x: 0, y: 0, z: 0 };
   let S = .5, SV = 0, EX = 0, EXV = 0, GL = 0, turn = 0, born = false;
+  // hand: 0 at the top of the page, 1 when the first chapter locks in place. q: 0..3 through the three chapters.
+  let hand = 0, q = 0, TH = 0, THV = 0, thInit = false;
   const col = new THREE.Color(0x202226), colT = new THREE.Color();
   const measure = () => {
     for (const s of stages) {
@@ -207,22 +217,38 @@ async function init() {
       s.vis = Math.max(0, Math.min(r.bottom, innerHeight) - Math.max(r.top, 0)) * r.width;
       s.near = r.bottom > -innerHeight * .6 && r.top < innerHeight * 1.6;
     }
+    if (discEl && stickyEl) {
+      const r = discEl.getBoundingClientRect(), span = r.height - stickyEl.offsetHeight;
+      hand = c01(1 - r.top / ((heroEl && heroEl.offsetHeight) || innerHeight));
+      q = span > 0 ? Math.min(.999, Math.max(0, -r.top / span)) * 3 : 0;
+    }
     let best = active;
     for (const s of stages) if (s.vis > (best ? best.vis * (best === active ? 1.2 : 1) : 0)) best = s;
-    if (best !== active) {
-      const from = active; active = best;
-      if (from) { let wy = P.y + origin.y; if (Math.abs(wy - active.y) > H * 1.1) { wy = active.y + Math.sign(wy - active.y || 1) * H * .95; V.y = 0; } P.x = P.x + origin.x - active.x; P.y = wy - active.y; }
+    const from = active; active = best;
+    if (!active) return;
+    // between the hero and the first chapter the phone is carried from one stage to the other by the scroll itself,
+    // so it holds its place on screen while the page moves behind it
+    let nx = active.x, ny = active.y;
+    if (pair(active)) { nx = lerp(sHero.x, sDisc.x, hand); ny = lerp(sHero.y, sDisc.y, hand); }
+    if (from && from !== active && !(pair(from) && pair(active))) {
+      let wy = P.y + origin.y; if (Math.abs(wy - ny) > H * 1.1) { wy = ny + Math.sign(wy - ny || 1) * H * .95; V.y = 0; }
+      P.x = P.x + origin.x - nx; P.y = wy - ny;
     }
-    if (active) origin.set(active.x, active.y);
+    origin.set(nx, ny);
   };
   const POSES = {
-    hero: { rx: -.07, ry: -.38, rz: .06, c: 0x202226, gl: .42, s: 0, k: 1.04 },
-    d0: { rx: -.04, ry: -.4, rz: .04, c: 0x0c0c0e, gl: 0, s: 1, k: 1 },
-    d1: { rx: -.02, ry: .4, rz: -.05, c: 0xff4b14, gl: .4, s: 2, k: 1 },
+    hero: { rx: -.07, ry: -.38, rz: .06, c: 0x202226, gl: .42, s: 0, k: 1.04, ex: 0 },
+    d0: { rx: -.04, ry: -.4, rz: .04, c: 0x0c0c0e, gl: 0, s: 1, k: 1, ex: 0 },
+    d1: { rx: -.02, ry: .4, rz: -.05, c: 0xff4b14, gl: .4, s: 2, k: 1, ex: 0 },
     d2: { rx: -.26, ry: -.74, rz: .12, c: 0xd6d4ce, gl: 0, s: 3, k: .8, ex: 1 },
-    end: { rx: -.08, ry: .42, rz: -.06, c: 0x202226, gl: .45, s: 4, k: 1 },
+    end: { rx: -.08, ry: .42, rz: -.06, c: 0x202226, gl: .45, s: 4, k: 1, ex: 0 },
   };
-  const pose = () => active.name === 'disc' ? POSES['d' + (+root.dataset.step || 0)] : POSES[active.name] || POSES.hero;
+  const LINE = [POSES.hero, POSES.d0, POSES.d1, POSES.d2];
+  // One full turn per change of screen, tied to the scroll: th counts turns (0 hero, 1 strategy, 2 content, 3 build).
+  // Inside a chapter the phone only drifts a few degrees; the turn happens across the hand-over between two chapters.
+  const DRIFT = .06, FLIP = .17;
+  const turnsAt = () => sm((hand - .2) / .62) + (1 - DRIFT) * (sm((q - (1 - FLIP)) / (2 * FLIP)) + sm((q - (2 - FLIP)) / (2 * FLIP))) + DRIFT * (q - .5) + .5 * DRIFT * (1 - hand);
+  const fitOf = s => Math.min(s.h * .8 / PH, s.w * .74 / (PW * 1.3));
 
   /* ---------- pointer: drag to spin ---------- */
   const ray = new THREE.Raycaster(), ndc = new THREE.Vector2(), ptr = { x: 0, y: 0, in: false };
@@ -234,6 +260,11 @@ async function init() {
     setPtr(e);
     if (drag && e.pointerId === drag.id) {
       const dx = e.clientX - drag.lx, dy = e.clientY - drag.ly; drag.lx = e.clientX; drag.ly = e.clientY;
+      if (drag.touch) {
+        // a finger that lands on the phone is usually about to scroll: only a clearly sideways drag spins it
+        if (!drag.far) { const ax = Math.abs(e.clientX - drag.sx), ay = Math.abs(e.clientY - drag.sy); if (ax > 10 && ax > ay * 1.4) { drag.far = true; eat = true; } return; }
+        U.y += dx * .011; U.vy = dx * .6; return;
+      }
       U.y += dx * .011; U.x = Math.max(-.9, Math.min(.9, U.x + dy * .007)); U.vy = dx * .6; U.vx = dy * .3;
       if (Math.hypot(e.clientX - drag.sx, e.clientY - drag.sy) > 8) { drag.far = true; eat = true; }
     }
@@ -241,7 +272,7 @@ async function init() {
   addEventListener('pointerdown', e => {
     if (e.button || blocked(e)) return; setPtr(e); if (!hit()) return;
     if (e.pointerType === 'mouse') e.preventDefault();
-    drag = { id: e.pointerId, lx: e.clientX, ly: e.clientY, sx: e.clientX, sy: e.clientY, far: false }; root.classList.add('grabbing');
+    drag = { id: e.pointerId, lx: e.clientX, ly: e.clientY, sx: e.clientX, sy: e.clientY, far: false, touch: e.pointerType !== 'mouse' }; root.classList.add('grabbing');
   }, { passive: false });
   const release = e => { if (!drag || e.pointerId !== drag.id) return; drag = null; root.classList.remove('grabbing'); setTimeout(() => eat = false, 0); };
   addEventListener('pointerup', release); addEventListener('pointercancel', release);
@@ -250,47 +281,71 @@ async function init() {
 
   /* ---------- loop ---------- */
   const sp = (x, v, target, k, c, dt) => v + ((target - x) * k - v * c) * dt;
-  let heroT = 0, fr = 0, last = performance.now(), t0 = last, sy = scrollY, sv = 0, shown = false, wasNear = true;
+  let heroIdx = 0, heroClock = 0, fr = 0, last = performance.now(), t0 = last, sy = scrollY, sv = 0, shown = false, wasNear = true, wasEnd = false, dirty = true, held = false;
   const frame = now => {
     requestAnimationFrame(frame);
     const dt = Math.min(.034, (now - last) / 1000); last = now; if (document.hidden) return;
     measure();
     if (!active || !active.near) { if (wasNear) { renderer.clear(); wasNear = false; } return; }
     wasNear = true;
-    const t = (now - t0) / 1000, p = pose();
+    const t = (now - t0) / 1000, atEnd = active.name === 'end';
     if (!born) { if (!window.__go) return; born = true; phone.visible = true; P.x = 0; P.y = -H * 1.05; S = .55; }
-    // in the hero the phone presents all three disciplines in turn, one smooth spin per change
-    const inHero = active.name === 'hero' && !reduced && scrollY < innerHeight * .35;
-    if (active.name !== 'hero') heroT = 0; else heroT += dt;
-    const want = inHero ? [0, 1, 2, 3][Math.floor(heroT / 4.6) % 4] : p.s;
-    if (want !== cur) { prev = cur; prevT = curT; turn += reduced ? 0 : (inHero || want > cur ? -1 : 1); cur = want; mix = 0; tScr = 0; root.dataset.hs = cur; }
-    tScr += dt; if (mix < 1) mix = Math.min(1, mix + dt * 2.2);
-    const lpN = window.__lp || 0, scrub = (cur === 1 || cur === 3) && !reduced && active.name === 'disc';
-    curT = scrub ? .12 + lpN * 2.3 : tScr; const moved = scrub && Math.abs(curT - lastT) > .006;
-    const live = cur === 2 && !reduced; if (live && vid.paused) vid.play().catch(() => {}); else if (!live && !vid.paused) vid.pause();
-    if ((mix < 1 || (!scrub && tScr < 1.9) || moved || (live && vid.readyState >= 2)) && (fr++ & 1)) { paint(); lastT = curT; }
-    sv += ((scrollY - sy) / Math.max(dt, .001) - sv) * .2; sy = scrollY;
-    const lean = reduced ? 0 : Math.max(-.35, Math.min(.35, sv * .0002));
+
+    // turns follow the scroll, eased so the phone never snaps or overshoots
+    const thT = atEnd ? 3 : turnsAt();
+    if (!thInit || reduced) { TH = thT; THV = 0; thInit = true; } else { THV = sp(TH, THV, thT, 120, 22, dt); TH += THV * dt; }
+    const near = TH - Math.round(TH), away = Math.sin(near * Math.PI) ** 2;   // 0 facing us, 1 with its back to us
+
+    // in the hero the phone presents all four screens in turn; the clock holds while the page is being scrolled
+    const cycling = !atEnd && hand < .08 && !reduced;
+    if (cycling !== !held) { held = !cycling; root.classList.toggle('hero-hold', held); }
+    let timed = false;
+    if (cycling) { heroClock += dt; if (heroClock >= 4.6) { heroClock = 0; heroIdx = (heroIdx + 1) % 4; timed = true; } }
+    if (root.dataset.hs !== String(heroIdx)) root.dataset.hs = heroIdx;
+    const want = atEnd ? 4 : TH < .5 ? heroIdx : TH < 1.5 ? 1 : TH < 2.5 ? 2 : 3;
+    if (want !== cur) {
+      // scroll-driven changes happen while the back of the phone faces us, so they need no fade;
+      // timed ones (the hero cycle, arriving at the contact section) keep their spin and fade
+      const spin = timed || atEnd || wasEnd;
+      if (spin && !reduced) turn += timed || want > cur ? -1 : 1;
+      prev = cur; prevT = curT; cur = want; tScr = 0; dirty = true; mix = spin || reduced ? 0 : 1;
+    }
+    wasEnd = atEnd;
+    const facing = Math.abs(near) < .22;
+    if (facing || mix < 1) tScr += dt;   // each screen plays its short intro once it is in view, and always finishes
+    if (mix < 1) mix = Math.min(1, mix + dt * 2.2);
+    curT = tScr;
+    const live = cur === 2 && !reduced && facing; if (live && vid.paused) vid.play().catch(() => {}); else if (!live && !vid.paused) vid.pause();
+    if (dirty || ((mix < 1 || (facing && tScr < 2) || (live && vid.readyState >= 2)) && (fr++ & 1))) { paint(); dirty = false; }
+
+    sv += ((scrollY - sy) / Math.max(dt, .001) - sv) * .12; sy = scrollY;
+    const lean = reduced || coarse ? 0 : Math.max(-.16, Math.min(.16, sv * .00012));
     if (!coarse && !drag) { const h = ptr.in && !document.body.classList.contains('locked') && hit(); if (h !== hover) { hover = h; document.body.classList.toggle('can-grab', h); } }
     if (!drag) { U.vy = sp(U.y, U.vy, 0, 16, 3.4, dt); U.y += U.vy * dt; U.vx = sp(U.x, U.vx, 0, 22, 5, dt); U.x += U.vx * dt; }
 
-    const s = active, fit = Math.min(s.h * .8 / PH, s.w * .74 / (PW * 1.3)) * p.k;
-    let tx = 0, ty = 0, rx = p.rx + lean + U.x, ry = p.ry + turn * TAU + U.y, rz = p.rz;
-    if (!reduced) { ty += Math.sin(t * .9) * .07; rz += Math.sin(t * .6) * .02; rx += Math.sin(t * .7) * .025; }
+    // pose: blended along the scroll, never switched
+    let p = POSES.end, pb = POSES.end, pf = 0;
+    if (!atEnd) { const i = Math.max(0, Math.min(2, Math.floor(TH))); p = LINE[i]; pb = LINE[i + 1]; pf = ss((TH - i - .2) / .6); }
+    const m = k => lerp(p[k], pb[k], pf);
+    const s = active, fit = (pair(s) ? lerp(fitOf(sHero), fitOf(sDisc), hand) : fitOf(s)) * m('k');
+    let tx = 0, ty = 0, rx = m('rx') + lean + U.x, ry = m('ry') + turn * TAU + U.y, rz = m('rz');
     if (!reduced) {
-      if (s.name === 'disc') { const lp = lpN - .5; ry += lp * 1.25; rx -= lp * .2 + Math.sin(lpN * Math.PI) * .06; ty -= lp * .42; tx += Math.sin(lpN * Math.PI * 2) * .1; rz += lp * .08; }
-      else if (s.name === 'hero') { const hp = Math.min(1, Math.max(0, scrollY / innerHeight)); ry += hp * 1.3 + Math.sin(t * .5) * .26; rx += hp * .25 + Math.sin(t * .37) * .05; }
+      const calm = 1 - away;
+      ty += Math.sin(t * .9) * .07 * calm + away * .1; rz += Math.sin(t * .6) * .02 * calm; rx += Math.sin(t * .7) * .025 * calm;
+      // a slight bank through each turn, like a phone being turned over in the hand
+      rx += Math.sin(near * TAU) * .07; rz -= Math.sin(near * TAU) * .04;
+      if (!atEnd) { const idle = 1 - ss(hand / .3); ry += Math.sin(t * .5) * .26 * idle; rx += Math.sin(t * .37) * .05 * idle; }
     }
     if (!coarse && ptr.in && !reduced && !drag) { ry += ptr.x * .22; rx -= ptr.y * .14; tx += ptr.x * .08; }
-    V.x = sp(P.x, V.x, tx, 70, 14, dt); V.y = sp(P.y, V.y, ty, 70, 14, dt); P.x += V.x * dt; P.y += V.y * dt;
-    RV.x = sp(Rt.x, RV.x, rx, 60, 11, dt); RV.y = sp(Rt.y, RV.y, ry, 24, 7.6, dt); RV.z = sp(Rt.z, RV.z, rz, 60, 11, dt);
+    V.x = sp(P.x, V.x, tx, 70, 16.7, dt); V.y = sp(P.y, V.y, ty, 70, 16.7, dt); P.x += V.x * dt; P.y += V.y * dt;
+    RV.x = sp(Rt.x, RV.x, rx, 60, 15.5, dt); RV.y = sp(Rt.y, RV.y, ry, 24, 7.6, dt); RV.z = sp(Rt.z, RV.z, rz, 60, 15.5, dt);
     Rt.x += RV.x * dt; Rt.y += RV.y * dt; Rt.z += RV.z * dt;
-    SV = sp(S, SV, fit * (hover || drag ? 1.03 : 1) * (s.name === 'disc' && !reduced ? .94 + Math.sin(lpN * Math.PI) * .1 : 1), 80, 14, dt); S += SV * dt;
-    const open = Math.min(1, Math.max(0, (lpN - .16) / .5)); EXV = sp(EX, EXV, (p.ex || 0) * (reduced ? 1 : open * open * (3 - 2 * open)), 50, 10, dt); EX += EXV * dt; const e = Math.max(0, EX);
-    GL += ((p.gl || 0) - GL) * Math.min(1, dt * 4);
-    colT.set(p.c); col.lerp(colT, Math.min(1, dt * 5)); bodyMat.color.copy(col);
+    SV = sp(S, SV, fit * (hover || drag ? 1.03 : 1) * (1 - away * .1), 80, 17.9, dt); S += SV * dt;
+    const open = ss((q - 2.2) / .45); EXV = sp(EX, EXV, m('ex') * (reduced ? 1 : open), 50, 14.2, dt); EX += EXV * dt; const e = Math.max(0, EX);
+    GL += (m('gl') - GL) * Math.min(1, dt * 4);
+    colT.set(pf < .5 ? p.c : pb.c); col.lerp(colT, Math.min(1, dt * 5)); bodyMat.color.copy(col);
 
-    phone.position.set(P.x + origin.x, P.y + origin.y, 0); phone.rotation.set(Rt.x, Rt.y, Rt.z); phone.scale.setScalar(S);
+    phone.position.set(P.x + origin.x, P.y + origin.y, 0); phone.rotation.set(Rt.x, Rt.y - (reduced ? 0 : TH * TAU), Rt.z); phone.scale.setScalar(S);
     screenG.position.z = e * .7; wire.position.z = FZ + .001 + e * .35; wire.material.opacity = Math.min(1, e * 1.4); wire.visible = e > .01;
     glass.position.z = FZ + .004 + e * 1.3; glassEdge.material.opacity = Math.min(.07, e * .07);
     glow.position.set(phone.position.x, phone.position.y, -2); glow.scale.setScalar(S * 6.4); glow.material.opacity = GL;

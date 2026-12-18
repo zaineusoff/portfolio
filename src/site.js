@@ -68,7 +68,7 @@ import Lenis from 'lenis';
   });
 
   /* scroll-driven bits */
-  const disc = $('#disciplines'), panels = $$('.panel'), counts = $$('.disc-count li'), nav = $('#nav');
+  const disc = $('#disciplines'), sticky = $('.disc-sticky'), panels = $$('.panel'), counts = $$('.disc-count li'), nav = $('#nav');
   const words = $$('.disc-word'), chips = $$('.chip'), rail = $('.disc-rail i'), orbs = $$('.orbs i'), plx = $$('.plx');
   const secIds = ['work', 'films', 'about', 'experience', 'contact'], secs = secIds.map(id => document.getElementById(id));
   let step = -1, queued = false, lastY = scrollY, curSec = null;
@@ -83,14 +83,16 @@ import Lenis from 'lenis';
     const y = scrollY, vh = innerHeight;
     if (Math.abs(y - lastY) > 6) { nav.classList.toggle('away', y > lastY && y > vh * .6); lastY = y; }
     root.classList.toggle('scrolled', y > 40);
-    const r = disc.getBoundingClientRect(), span = r.height - vh;
+    // measured against the pinned panel (100svh), not innerHeight, which changes while the iOS toolbar slides
+    const r = disc.getBoundingClientRect(), span = r.height - (sticky ? sticky.offsetHeight : vh);
     const p = span > 0 ? Math.min(.999, Math.max(0, -r.top / span)) : 0;
     setStep(Math.floor(p * 3)); window.__lp = p * 3 - Math.floor(p * 3);
     chips.forEach(c => c.classList.toggle('on', +c.dataset.s === step && (reduced || (window.__lp > +c.dataset.at && window.__lp < .94))));
     if (r.bottom > 0 && r.top < vh) {
-      words.forEach((w, i) => w.style.transform = `translate3d(${(i % 2 ? -46 + p * 40 : -p * 40).toFixed(2)}%,0,0)`);
+      // only the chapter on screen is moved; the other two are hidden and cost nothing
+      words.forEach((w, i) => { if (+w.dataset.s === step) w.style.transform = `translate3d(${(i % 2 ? -46 + p * 40 : -p * 40).toFixed(2)}%,0,0)`; });
       if (rail) rail.style.transform = `scaleX(${p.toFixed(3)})`;
-      if (!reduced) chips.forEach(c => c.style.translate = `0 ${((.5 - window.__lp) * 140 * (+c.dataset.d || 1)).toFixed(1)}px`);
+      if (!reduced) chips.forEach(c => { if (+c.dataset.s === step) c.style.translate = `0 ${((.5 - window.__lp) * 140 * (+c.dataset.d || 1)).toFixed(1)}px`; });
     }
     if (!reduced) {
       orbs.forEach((o, i) => o.style.transform = `translate3d(0,${(-y * [.12, .2, .07][i]).toFixed(1)}px,0)`);

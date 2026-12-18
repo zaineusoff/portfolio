@@ -787,3 +787,12 @@ html[data-hs="3"] .hero-tabs [data-h="3"] i{animation:seg3 4.6s linear forwards}
   .hero-stage{inset:62px 0 calc(40% + 10px) 0}
 }
 @media(max-width:900px) and (max-height:760px){.hero-stage{inset:58px 0 46% 0}.hero-tabs{margin-bottom:18px}}
+
+/* ---- scroll + phone motion fix ---- */
+/* anchor links are smoothed in JS; a global smooth scroll fights touch scrolling on iOS */
+html{scroll-behavior:auto}
+/* only the outline words of the chapter on screen are kept as layers */
+.js .disc-word{visibility:hidden;transition:opacity .6s,visibility 0s .6s}
+.js .disc[data-step="0"] .disc-word[data-s="0"],.js .disc[data-step="1"] .disc-word[data-s="1"],.js .disc[data-step="2"] .disc-word[data-s="2"]{visibility:visible;transition-delay:0s}
+/* the hero story bars wait while the page is being scrolled */
+.hero-hold .hero-tabs i{animation-play-state:paused}
