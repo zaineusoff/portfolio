@@ -776,3 +776,14 @@ html[data-hs="3"] .hero-tabs [data-h="3"] i{animation:seg3 4.6s linear forwards}
 .hero-line{font-family:"Geist",var(--sans);font-weight:400;letter-spacing:-.015em}
 .ld-brand,.brand.glass{font-family:"Geist",var(--sans);font-weight:600;font-stretch:100%;letter-spacing:-.03em}
 @media(max-width:900px){.name{font-size:21.5vw}.hero-meta{font-size:10px;letter-spacing:.14em}.hero-tabs span{font-size:9.5px;letter-spacing:.1em}.scroll-cue{font-size:10.5px}}
+
+/* name and logo back to the original Archivo; only the small words stay in Geist */
+.name{font-family:var(--sans);font-weight:800;font-stretch:108%;letter-spacing:-.045em;line-height:.82;font-size:min(10.4vw,22vh)}
+.ld-brand,.brand.glass{font-family:var(--sans);font-weight:800;font-stretch:112%;letter-spacing:-.02em}
+@media(max-width:900px){
+  .name{font-size:19.5vw;line-height:.84}
+  /* tabs sit directly above the text block, so no dead space between them */
+  .hero-tabs{position:static;translate:none;width:100%;margin:0 0 26px;left:auto;top:auto}
+  .hero-stage{inset:62px 0 calc(40% + 10px) 0}
+}
+@media(max-width:900px) and (max-height:760px){.hero-stage{inset:58px 0 46% 0}.hero-tabs{margin-bottom:18px}}
