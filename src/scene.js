@@ -1,377 +1,136 @@
-// One 3D phone that follows the page: it sits in the hero, turns and changes screen and colour
-// for each discipline, opens into layers for "Build", and lands beside the contact details.
+// The Zain El mark as one 3D medallion: a polished black disc carrying three Jawi letters.
+// It opens the page, comes apart into zai, ya and nun for the three disciplines, and closes the page whole.
 import * as THREE from 'three';
-import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { SVGLoader } from 'three/addons/loaders/SVGLoader.js';
 
 const root = document.documentElement, canvas = document.getElementById('gl');
-const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const coarse = matchMedia('(hover: none)').matches;
-const HOT = '#FF4B14', INK = '#0B0B0C', PAPER = '#F4F1EA';
-const PW = 1.5, PH = 3.1, R = .26, TAU = Math.PI * 2;
+const coarse = matchMedia('(hover: none)').matches, small = matchMedia('(max-width:860px)');
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), lerp = (a, b, t) => a + (b - a) * t, TAU = Math.PI * 2;
 
-let renderer;
-try { renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: 'high-performance' }); } catch (e) { renderer = null; }
+const DOT = (x, y, r, R) => `M${x} ${y - r}A${R} ${R} 0 0 1 ${x + r} ${y}A${R} ${R} 0 0 1 ${x} ${y + r}A${R} ${R} 0 0 1 ${x - r} ${y}A${R} ${R} 0 0 1 ${x} ${y - r}Z`;
+const BODY = 'M60 16.077C49 48 45 82 45 116V160A26.5 26.5 0 0 0 98 160V124C98 105 107 96.5 120 93C130 90.3 135 84 137 74C141.4 52 154 32 176 15.868C173.6 40 174 60 174 82V112A22 22 0 0 1 152 134C142.5 134 138 140 138 150V160A113.962 113.962 0 0 1 106 239.181A120 120 0 0 1 60 16.077Z';
+const ZAI = 'M190 126C190 103 206 87 232.41 78A120 120 0 0 1 140 238.322A86.343 86.343 0 0 0 190 160Z' + DOT(204, 52, 17, 51);
+const YA = 'M120 93C130 90.3 135 84 137 74C141.4 52 154 32 176 15.868C173.6 40 174 60 174 82V112A22 22 0 0 1 152 134C142.5 134 138 140 138 150Z' + DOT(164, 153, 12.5, 37.5) + DOT(164, 183, 12.5, 37.5);
+const NUN = 'M60 16.077C49 48 45 82 45 116V160A26.5 26.5 0 0 0 98 160V124C98 105 107 96.5 120 93L138 150V160A113.962 113.962 0 0 1 106 239.181A120 120 0 0 1 60 16.077Z' + DOT(71.5, 112, 17, 51);
+
+let renderer = null;
+if (root.classList.contains('pin')) try { renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: 'high-performance' }); } catch (e) {}
 if (renderer) init(); else window.__sceneReady = true;
 
-function rr(w, h, r) {
-  const s = new THREE.Shape(), x = -w / 2, y = -h / 2;
-  s.moveTo(x + r, y); s.lineTo(x + w - r, y); s.quadraticCurveTo(x + w, y, x + w, y + r);
-  s.lineTo(x + w, y + h - r); s.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
-  s.lineTo(x + r, y + h); s.quadraticCurveTo(x, y + h, x, y + h - r);
-  s.lineTo(x, y + r); s.quadraticCurveTo(x, y, x + r, y); return s;
-}
-function flat(w, h, r) {
-  const g = new THREE.ShapeGeometry(rr(w, h, r), 20), p = g.attributes.position, uv = g.attributes.uv;
-  for (let i = 0; i < p.count; i++) uv.setXY(i, p.getX(i) / w + .5, p.getY(i) / h + .5);
-  return g;
-}
+function init() {
+  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, coarse ? 1.75 : 2));
+  renderer.toneMapping = THREE.NoToneMapping;
+  const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(26, 1, .1, 60); camera.position.z = 12;
 
-async function init() {
-  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 1.5));
-  renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.1;
-  const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(32, 1, .1, 60);
-  camera.position.z = 12;
-  const pm = new THREE.PMREMGenerator(renderer);
-  scene.environment = pm.fromScene(new RoomEnvironment(), .04).texture;
-  const key = new THREE.DirectionalLight(0xffffff, 1.6); key.position.set(-4, 5, 6); scene.add(key);
-  const rim = new THREE.DirectionalLight(0xff6a3a, 2.2); rim.position.set(5, -2, -4); scene.add(rim);
+  // a photographer's black studio: two long strip lights and an overhead panel, so edges read on black and on white
+  const studio = new THREE.Scene(); studio.background = new THREE.Color(0x0b0b0b);
+  const panel = (w, h, x, y, z, k) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: new THREE.Color(k, k, k), side: THREE.DoubleSide })); m.position.set(x, y, z); m.lookAt(0, 0, 0); studio.add(m); };
+  panel(1.6, 9, -7, 1, 3, 9); panel(.7, 9, 7.5, 0, 1, 12); panel(9, 2, 0, 8, 2, 5); panel(5, .8, 1, -7, 4, 3); panel(3, 3, 3.5, 4, 8, .9);
+  scene.environment = new THREE.PMREMGenerator(renderer).fromScene(studio, .015).texture;
+  const key = new THREE.DirectionalLight(0xffffff, 1.5); key.position.set(-3, 5, 7); scene.add(key);
+  scene.add(new THREE.AmbientLight(0xffffff, .5));
 
-  let cw = 0, ch = 0, W = 1, H = 1;
-  const resize = () => {
-    // iOS fires resize every time the browser toolbar slides in or out. The canvas (100lvh) has not changed then,
-    // and re-allocating the drawing buffer mid-scroll is what made the page hitch.
-    const w = canvas.clientWidth, h = canvas.clientHeight; if (w === cw && h === ch) return;
-    cw = w; ch = h; renderer.setSize(cw, ch, false);
-    camera.aspect = cw / ch; camera.updateProjectionMatrix();
-    H = 2 * camera.position.z * Math.tan(camera.fov * Math.PI / 360); W = H * camera.aspect;
+  const S = 1 / 168, loader = new SVGLoader();
+  const solid = (d, depth, bevel) => {
+    const shapes = loader.parse(`<svg xmlns="http://www.w3.org/2000/svg"><path d="${d}"/></svg>`).paths.flatMap(p => SVGLoader.createShapes(p));
+    const g = new THREE.ExtrudeGeometry(shapes, { depth, bevelEnabled: true, bevelThickness: bevel, bevelSize: bevel * .8, bevelOffset: -bevel * .8, bevelSegments: coarse ? 3 : 5, curveSegments: coarse ? 20 : 32 });
+    g.translate(-120, -120, 0); g.scale(S, -S, S);
+    // the y flip turns the faces inside out; swap two corners of every triangle to turn them back
+    for (const a of Object.values(g.attributes)) for (let i = 0; i < a.count; i += 3) for (let c = 0; c < a.itemSize; c++) { const o = a.array[(i + 1) * a.itemSize + c]; a.array[(i + 1) * a.itemSize + c] = a.array[(i + 2) * a.itemSize + c]; a.array[(i + 2) * a.itemSize + c] = o; }
+    g.computeVertexNormals(); return g;
   };
+
+  const coin = new THREE.Group(); scene.add(coin);
+  const T = .075, E = .03, prof = [[0, -T], [1 - E, -T]];
+  for (let i = 0; i <= 8; i++) { const a = -Math.PI / 2 + i / 8 * Math.PI / 2; prof.push([1 - E + Math.cos(a) * E, -T + E + Math.sin(a) * E]); }
+  for (let i = 0; i <= 8; i++) { const a = i / 8 * Math.PI / 2; prof.push([1 - E + Math.cos(a) * E, T - E + Math.sin(a) * E]); }
+  prof.push([0, T]);
+  const discG = new THREE.LatheGeometry(prof.map(p => new THREE.Vector2(...p)), coarse ? 96 : 160); discG.rotateX(Math.PI / 2);
+  const black = new THREE.MeshPhysicalMaterial({ color: 0x050505, metalness: .1, roughness: .3, clearcoat: 1, clearcoatRoughness: .12, envMapIntensity: .6 });
+  const disc = new THREE.Mesh(discG, black); coin.add(disc);
+
+  const ceramic = () => new THREE.MeshPhysicalMaterial({ color: 0xffffff, metalness: 0, roughness: .36, clearcoat: .6, clearcoatRoughness: .2, envMapIntensity: .55 });
+  const D = 15, B = 3.2, whole = new THREE.Mesh(solid(BODY + ZAI + DOT(71.5, 112, 17, 51) + DOT(164, 153, 12.5, 37.5) + DOT(164, 183, 12.5, 37.5), D, B), ceramic());
+  whole.position.z = T; coin.add(whole);
+  const back = whole.clone(); back.rotation.y = Math.PI; back.position.z = -T; coin.add(back);
+  // letters in reading order, right to left: zai, ya, nun. `c` is each letter's own centre, `out` where it moves when the word opens
+  const letters = [[ZAI, [.5, .05], [.3, .06]], [YA, [.22, .25], [.03, .2]], [NUN, [-.28, -.05], [-.26, -.06]]].map(([d, c, out]) => { const m = new THREE.Mesh(solid(d, D, B), ceramic()); m.position.z = T; m.visible = false; coin.add(m); return { m, c, out, z: 0, zv: 0, o: 0, ov: 0, t: 1 }; });
+
+  // soft shadow, only visible where the ground is white
+  const sc = document.createElement('canvas'); sc.width = sc.height = 128; { const x = sc.getContext('2d'), g = x.createRadialGradient(64, 64, 20, 64, 64, 64); g.addColorStop(0, 'rgba(0,0,0,.34)'); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(0, 0, 128, 128); }
+  const shade = new THREE.Mesh(new THREE.PlaneGeometry(2.9, 2.9), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(sc), transparent: true, depthWrite: false })); scene.add(shade);
+
+  let cw = 0, ch = 0, H = 1, W = 1;
+  const resize = () => { const w = canvas.clientWidth, h = canvas.clientHeight; if (w === cw && h === ch) return; cw = w; ch = h; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); H = 2 * camera.position.z * Math.tan(camera.fov * Math.PI / 360); W = H * camera.aspect; };
   resize(); addEventListener('resize', resize);
 
-  try { await Promise.all([document.fonts.load('800 40px Archivo'), document.fonts.load('500 20px "JB Mono"')]); } catch (e) {}
-  const load = src => new Promise(res => { const i = new Image(); i.onload = () => res(i); i.onerror = () => res(null); i.src = src; });
-  const [imgPortrait, imgOnset] = await Promise.all([load('assets/img/portrait-dark.webp'), load('assets/img/onset.webp')]);
+  // poses: x, y from the centre of the pinned screen and r, all in px terms of vw/vh; rx, ry, rz in radians; open 0..1; act = letter in front
+  const wide = [
+    { x: 0, y: 0, r: 'hero', rx: .08, ry: -.22, rz: 0, open: 0, act: -1 },
+    { x: 22, y: 0, r: 34, rx: -.12, ry: -.42, rz: 0, open: 1, act: -1 },
+    { x: 18, y: 5, r: 41, rx: .1, ry: -.5, rz: .05, open: .35, act: 0 },
+    { x: -26, y: 2, r: 41, rx: -.08, ry: .5, rz: -.06, open: .35, act: 1 },
+    { x: 20, y: 9, r: 40, rx: .22, ry: -.4, rz: .08, open: .35, act: 2 }];
+  const tall = [
+    { x: 0, y: 0, r: 'hero', rx: .08, ry: -.18, rz: 0, open: 0, act: -1 },
+    { x: 0, y: 19, r: 20, rx: -.1, ry: -.35, rz: 0, open: 1, act: -1 },
+    { x: -12, y: 22, r: 19, rx: .08, ry: -.35, rz: .05, open: .35, act: 0 },
+    { x: -20, y: 20, r: 19, rx: -.05, ry: .4, rz: -.06, open: .35, act: 1 },
+    { x: -14, y: 22, r: 19, rx: .15, ry: -.35, rz: .08, open: .35, act: 2 }];
 
-  const vid = document.createElement('video'); vid.muted = true; vid.loop = true; vid.playsInline = true; vid.preload = 'auto'; vid.src = 'assets/video/preview-blanco.mp4';
+  const endEl = document.getElementById('endstage'), track = document.getElementById('track'), box = track.querySelector('.pinbox'), tags = [...document.querySelectorAll('.lt')];
+  const ptr = { x: 0, y: 0 }, tilt = { x: 0, y: 0 }; let spin = 0, sv = 0, drag = null;
+  if (!coarse) addEventListener('pointermove', e => { ptr.x = e.clientX / innerWidth * 2 - 1; ptr.y = e.clientY / innerHeight * 2 - 1; }, { passive: true });
+  // drag sideways to spin it
+  const down = e => { if (e.target.closest('a,button,input')) return; drag = e.clientX; };
+  [box, endEl].forEach(el => { el.style.touchAction = 'pan-y'; el.addEventListener('pointerdown', down); });
+  addEventListener('pointermove', e => { if (drag === null) return; sv = (e.clientX - drag) * .011; spin += sv; drag = e.clientX; }, { passive: true });
+  ['pointerup', 'pointercancel'].forEach(n => addEventListener(n, () => { drag = null; }));
 
-  /* ---------- phone ---------- */
-  const phone = new THREE.Group(); phone.visible = false; scene.add(phone);
-  const bodyGeo = new THREE.ExtrudeGeometry(rr(PW - .06, PH - .06, R - .03), { depth: .1, bevelEnabled: true, bevelThickness: .035, bevelSize: .03, bevelSegments: 6, curveSegments: 24 });
-  bodyGeo.center();
-  const bodyMat = new THREE.MeshPhysicalMaterial({ color: 0x202226, metalness: .92, roughness: .3, clearcoat: .5, clearcoatRoughness: .25, envMapIntensity: 1.25 });
-  phone.add(new THREE.Mesh(bodyGeo, bodyMat));
-  const FZ = .086;
-  const dark = new THREE.MeshStandardMaterial({ color: 0x050506, metalness: .6, roughness: .12 });
-  // back: camera island, lenses, brand dot, side key
-  const island = new THREE.Mesh(new THREE.ExtrudeGeometry(rr(.62, .62, .17), { depth: .02, bevelEnabled: true, bevelThickness: .012, bevelSize: .012, bevelSegments: 3, curveSegments: 14 }), bodyMat);
-  island.rotation.y = Math.PI; island.position.set(-PW / 2 + .47, PH / 2 - .47, -FZ); phone.add(island);
-  for (const [dx, dy] of [[-.13, .13], [.13, .13], [-.13, -.13]]) {
-    const lens = new THREE.Mesh(new THREE.CylinderGeometry(.105, .105, .04, 36), dark); lens.rotation.x = Math.PI / 2;
-    lens.position.set(island.position.x + dx, island.position.y + dy, -FZ - .04); phone.add(lens);
-  }
-  const dot = new THREE.Mesh(new THREE.PlaneGeometry(.16, .16), new THREE.MeshBasicMaterial({ color: HOT, toneMapped: false }));
-  dot.rotation.y = Math.PI; dot.position.set(0, -.2, -FZ - .001); phone.add(dot);
-  const proxy = new THREE.Mesh(new THREE.BoxGeometry(PW, PH, .24), new THREE.MeshBasicMaterial({ visible: false })); phone.add(proxy);
-  const keyBtn = new THREE.Mesh(new THREE.BoxGeometry(.025, .36, .05), bodyMat); keyBtn.position.set(PW / 2 - .012, .55, 0); phone.add(keyBtn);
-
-  // front layers
-  const SW = 640, SH = Math.round(SW * (PH - .16) / (PW - .16));
-  const K = .8, scr = document.createElement('canvas'); scr.width = Math.round(SW * K); scr.height = Math.round(SH * K); const g = scr.getContext('2d');
-  const scrTex = new THREE.CanvasTexture(scr); scrTex.colorSpace = THREE.SRGBColorSpace; scrTex.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
-  const screenG = new THREE.Group(); phone.add(screenG);
-  const bezel = new THREE.Mesh(flat(PW - .05, PH - .05, R - .025), new THREE.MeshBasicMaterial({ color: 0x020203 })); bezel.position.z = FZ; screenG.add(bezel);
-  const display = new THREE.Mesh(flat(PW - .16, PH - .16, R - .08), new THREE.MeshBasicMaterial({ map: scrTex, toneMapped: false })); display.position.z = FZ + .002; screenG.add(display);
-  const glass = new THREE.Mesh(flat(PW - .05, PH - .05, R - .025), new THREE.MeshStandardMaterial({ color: 0x000000, metalness: 1, roughness: .06, envMapIntensity: .55, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }));
-  glass.position.z = FZ + .004; phone.add(glass);
-  const glassEdge = new THREE.Mesh(flat(PW - .05, PH - .05, R - .025), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0, depthWrite: false }));
-  glass.add(glassEdge);
-
-  // wireframe layer, only seen when the phone opens
-  const wc = document.createElement('canvas'); wc.width = SW; wc.height = SH;
-  { const w = wc.getContext('2d'); w.strokeStyle = HOT; w.lineWidth = 5; w.fillStyle = 'rgba(255,75,20,.10)';
-    const box = (x, y, bw, bh) => { w.beginPath(); w.roundRect(x, y, bw, bh, 18); w.fill(); w.stroke(); };
-    box(40, 60, 560, 90); box(40, 190, 560, 420); w.beginPath(); w.moveTo(40, 190); w.lineTo(600, 610); w.moveTo(600, 190); w.lineTo(40, 610); w.stroke();
-    box(40, 650, 270, 250); box(330, 650, 270, 250); box(40, 940, 560, 70); box(40, 1040, 560, 70); box(40, 1140, 360, 70); box(40, SH - 150, 560, 90); }
-  const wireTex = new THREE.CanvasTexture(wc); wireTex.colorSpace = THREE.SRGBColorSpace;
-  const wire = new THREE.Mesh(flat(PW - .16, PH - .16, R - .08), new THREE.MeshBasicMaterial({ map: wireTex, transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide, toneMapped: false }));
-  wire.position.z = FZ + .001; phone.add(wire);
-
-  // glow behind the phone
-  const gc = document.createElement('canvas'); gc.width = gc.height = 256;
-  { const x = gc.getContext('2d'), gr = x.createRadialGradient(128, 128, 0, 128, 128, 128); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(.35, 'rgba(255,255,255,.35)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = gr; x.fillRect(0, 0, 256, 256); }
-  const glow = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(gc), color: HOT, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false }));
-  scene.add(glow);
-
-  /* ---------- hero orbit: two rings and three glass beads that carry the labels ---------- */
-  const orbit = new THREE.Group(); orbit.visible = false; scene.add(orbit);
-  const RR = 1.72, sats = [...document.querySelectorAll('.sat')];
-  const ringMat = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: .22, toneMapped: false });
-  const ringHot = new THREE.MeshBasicMaterial({ color: HOT, transparent: true, opacity: .7, toneMapped: false });
-  const ring1 = new THREE.Mesh(new THREE.TorusGeometry(RR, .005, 6, 160), ringMat); ring1.rotation.x = Math.PI / 2; orbit.add(ring1);
-  const ring2 = new THREE.Mesh(new THREE.TorusGeometry(RR * 1.22, .004, 6, 160, Math.PI * 1.35), ringHot); ring2.rotation.x = Math.PI / 2; orbit.add(ring2);
-  const ring3 = new THREE.Mesh(new THREE.TorusGeometry(RR * .8, .003, 6, 120), ringMat); ring3.rotation.x = Math.PI / 2; orbit.add(ring3);
-  const beadMat = new THREE.MeshPhysicalMaterial({ color: 0xffffff, metalness: .1, roughness: .04, clearcoat: 1, clearcoatRoughness: .02, envMapIntensity: 1.6, transparent: true, opacity: .92 });
-  const beadHot = new THREE.MeshStandardMaterial({ color: HOT, emissive: HOT, emissiveIntensity: .9, roughness: .3 });
-  const beads = [0, 1, 2].map(i => { const b = new THREE.Mesh(new THREE.SphereGeometry(i ? .07 : .085, 24, 16), i === 1 ? beadHot : beadMat); orbit.add(b); return b; });
-  orbit.rotation.set(.34, 0, -.2);
-  let OS = 0, OV = 0; const wv = new THREE.Vector3();
-
-  /* ---------- screens ---------- */
-  const F = (w, px, fam = 'Archivo') => `${w} ${px}px ${fam === 'mono' ? '"JB Mono", monospace' : 'Archivo, sans-serif'}`;
-  const ease = t => 1 - Math.pow(1 - Math.min(1, Math.max(0, t)), 3);
-  const cover = (img, fx = .5, fy = .5) => {
-    if (!img) { g.fillStyle = '#222'; g.fillRect(0, 0, SW, SH); return; }
-    const iw = img.videoWidth || img.width, ih = img.videoHeight || img.height, s = Math.max(SW / iw, SH / ih), dw = iw * s, dh = ih * s;
-    g.drawImage(img, (SW - dw) * fx, (SH - dh) * fy, dw, dh);
-  };
-  const fmt = n => Math.round(n).toLocaleString('en-MY');
-  const mono = (txt, x, y, col, px = 22, align = 'left') => { g.font = F(500, px, 'mono'); g.fillStyle = col; g.textAlign = align; g.fillText(txt, x, y); g.textAlign = 'left'; };
-  const screens = [
-    t => { // hero
-      cover(imgPortrait, .5, .2);
-      const gr = g.createLinearGradient(0, SH * .35, 0, SH); gr.addColorStop(0, 'rgba(11,11,12,0)'); gr.addColorStop(.75, 'rgba(11,11,12,.92)'); g.fillStyle = gr; g.fillRect(0, 0, SW, SH);
-      mono('ZAIN.EL', 44, 84, PAPER); mono('2027', SW - 44, 84, PAPER, 22, 'right');
-      g.font = F(800, 96); g.fillStyle = PAPER;
-      ['Strategy.', 'Content.', 'Build.'].forEach((s, i) => { g.globalAlpha = ease((t - .25 - i * .12) * 2.2); g.fillText(s, 40, SH - 330 + i * 98); }); g.globalAlpha = 1;
-      g.fillStyle = HOT; g.fillRect(44, SH - 96, 22, 22); mono('PORTFOLIO 2027', 84, SH - 77, PAPER, 20);
-    },
-    t => { // strategy
-      g.fillStyle = PAPER; g.fillRect(0, 0, SW, SH); const k = ease(t / 1.5);
-      mono('MONTHLY REVENUE', 44, 96, '#6A675F'); mono('E-COMMERCE', SW - 44, 96, '#6A675F', 22, 'right');
-      g.fillStyle = INK; g.font = F(800, 30); g.fillText('RM', 44, 214); g.font = `800 124px Archivo, sans-serif`; g.fillText(fmt(488555 + (606049 - 488555) * k), 40, 322);
-      g.fillStyle = HOT; g.beginPath(); g.roundRect(44, 362, 208, 68, 34); g.fill(); g.fillStyle = INK; g.font = F(800, 36); g.fillText('+' + (24 * k).toFixed(1) + '%', 70, 409);
-      mono('MONTH ON MONTH', 276, 406, '#6A675F', 20);
-      const base = SH - 330, maxH = 560, bw = 250;
-      [[44, .806, INK, 'BEFORE', 'RM488,555'], [346, 1, HOT, 'AFTER', 'RM606,049']].forEach(([x, v, c, l, n], i) => {
-        const h = maxH * v * ease((t - .1 - i * .18) / 1.2); g.fillStyle = c; g.fillRect(x, base - h, bw, h);
-        mono(l, x, base + 44, '#6A675F', 20); g.fillStyle = INK; g.font = F(700, 34); g.fillText(n, x, base + 90);
-      });
-      g.fillStyle = 'rgba(11,11,12,.18)'; g.fillRect(44, SH - 190, SW - 88, 2);
-      mono('ORDERS', 44, SH - 132, '#6A675F', 20); g.fillStyle = INK; g.font = F(800, 54); g.fillText(fmt(14798 + (17779 - 14798) * k), 44, SH - 70);
-      mono('+20.1%', SW - 44, SH - 78, INK, 30, 'right');
-    },
-    t => { // content
-      if (vid.readyState >= 2) cover(vid, .5, .5); else cover(imgOnset, .93, .5);
-      let gr = g.createLinearGradient(0, 0, 0, 300); gr.addColorStop(0, 'rgba(11,11,12,.7)'); gr.addColorStop(1, 'rgba(11,11,12,0)'); g.fillStyle = gr; g.fillRect(0, 0, SW, 300);
-      gr = g.createLinearGradient(0, SH * .5, 0, SH); gr.addColorStop(0, 'rgba(11,11,12,0)'); gr.addColorStop(.8, 'rgba(11,11,12,.9)'); g.fillStyle = gr; g.fillRect(0, SH * .5, SW, SH * .5);
-      g.fillStyle = HOT; g.beginPath(); g.arc(58, 88, 11, 0, TAU); g.fill(); mono('REC  00:' + String(Math.min(59, Math.floor(12 + t * 1))).padStart(2, '0'), 84, 96, PAPER);
-      mono('9:16', SW - 44, 96, PAPER, 22, 'right');
-      g.fillStyle = HOT; g.fillRect(44, SH - 520, 108, 108); g.fillStyle = PAPER; g.beginPath(); g.moveTo(84, SH - 494); g.lineTo(84, SH - 438); g.lineTo(128, SH - 466); g.closePath(); g.fill();
-      g.font = F(800, 80); g.fillStyle = PAPER; ['Made for', 'the scroll.'].forEach((s, i) => g.fillText(s, 40, SH - 300 + i * 84));
-      g.fillStyle = 'rgba(244,241,234,.3)'; g.fillRect(44, SH - 120, SW - 88, 6); g.fillStyle = HOT; g.fillRect(44, SH - 120, (SW - 88) * (.18 + .5 * ease(t / 1.8)), 6);
-      mono('TIKTOK · REELS · SHORTS', 44, SH - 66, PAPER, 20);
-    },
-    t => { // build
-      g.fillStyle = INK; g.fillRect(0, 0, SW, SH);
-      [HOT, '#3a3a3d', '#3a3a3d'].forEach((c, i) => { g.fillStyle = c; g.beginPath(); g.arc(58 + i * 34, 84, 10, 0, TAU); g.fill(); });
-      mono('site.js', SW - 44, 92, '#8E8A80', 22, 'right');
-      const code = [['const', ' site', ' = {'], ['', '  strategy', ': true,'], ['', '  story', ': true,'], ['', '  speed', ': "fast",'], ['', '}', ''], ['', '', ''], ['await', ' ship', '(site)']];
-      const shown = t * 9; g.font = F(500, 34, 'mono');
-      code.forEach((ln, i) => { if (i > shown) return; let x = 44; const y = 210 + i * 58;
-        mono(String(i + 1).padStart(2, '0'), x, y, '#4a4a4d', 26); x += 62; g.font = F(500, 34, 'mono');
-        [[ln[0], HOT], [ln[1], PAPER], [ln[2], '#8E8A80']].forEach(([s, c]) => { g.fillStyle = c; g.fillText(s, x, y); x += g.measureText(s).width; }); });
-      const k = ease((t - .7) / 1); g.globalAlpha = k; const y0 = 700 + (1 - k) * 60;
-      g.fillStyle = '#17171a'; g.beginPath(); g.roundRect(44, y0, SW - 88, 500, 28); g.fill();
-      mono('PREVIEW', 78, y0 + 62, '#8E8A80', 20); g.fillStyle = PAPER; g.font = F(800, 62); g.fillText('Ideas become', 76, y0 + 160); g.fillText('products.', 76, y0 + 226);
-      g.fillStyle = '#2a2a2e'; g.fillRect(78, y0 + 270, 330, 14); g.fillRect(78, y0 + 304, 250, 14);
-      g.fillStyle = HOT; g.beginPath(); g.roundRect(78, y0 + 370, 250, 84, 42); g.fill(); g.fillStyle = INK; g.font = F(800, 32); g.fillText('Ship it  →', 116, y0 + 424);
-      g.globalAlpha = 1; mono('WEB · APPS · AUTOMATION', 44, SH - 66, '#8E8A80', 20);
-    },
-    t => { // contact
-      g.fillStyle = HOT; g.fillRect(0, 0, SW, SH);
-      mono('GET IN TOUCH', 44, 96, INK); g.fillStyle = INK; g.fillRect(SW - 66, 76, 22, 22);
-      g.font = F(800, 150); ["Let's", 'talk.'].forEach((s, i) => { g.globalAlpha = ease((t - .15 - i * .12) * 2); g.fillText(s, 36, 330 + i * 140); }); g.globalAlpha = 1;
-      [['WHATSAPP', '+60 11-2313 3696'], ['EMAIL', 'zainthworkspace'], ['LINKEDIN', 'awangku-asad']].forEach(([l, v], i) => {
-        const y = SH - 520 + i * 150; g.fillStyle = INK; g.beginPath(); g.roundRect(44, y, SW - 88, 124, 26); g.fill();
-        mono(l, 76, y + 48, '#8E8A80', 20); g.fillStyle = PAPER; g.font = F(700, 38); g.fillText(v, 76, y + 96);
-        g.fillStyle = HOT; g.font = F(800, 40); g.textAlign = 'right'; g.fillText('→', SW - 76, y + 78); g.textAlign = 'left';
-      });
-    },
-  ];
-  let cur = 0, prev = 0, mix = 1, tScr = 0, prevT = 9, curT = 0, lastT = -1;
-  const paint = () => {
-    g.setTransform(K, 0, 0, K, 0, 0); g.globalAlpha = 1; g.textBaseline = 'alphabetic'; g.textAlign = 'left';
-    if (mix < .5) screens[prev](prevT); else screens[cur](curT);
-    g.globalAlpha = 1;
-    if (mix < 1) { g.fillStyle = `rgba(11,11,12,${Math.sin(mix * Math.PI)})`; g.fillRect(0, 0, SW, SH); }
-    scrTex.needsUpdate = true;
-  };
-  paint();
-
-  /* ---------- stages and poses ---------- */
-  const stages = [...document.querySelectorAll('[data-stage]')].map(el => ({ el, name: el.dataset.stage, x: 0, y: 0, w: 1, h: 1, vis: 0, near: false }));
-  const sHero = stages.find(s => s.name === 'hero'), sDisc = stages.find(s => s.name === 'disc');
-  const heroEl = document.getElementById('hero'), discEl = document.getElementById('disciplines'), stickyEl = discEl && discEl.querySelector('.disc-sticky');
-  const pair = s => !!sHero && !!sDisc && (s === sHero || s === sDisc);
-  const c01 = x => x < 0 ? 0 : x > 1 ? 1 : x, lerp = (a, b, t) => a + (b - a) * t;
-  const ss = x => { x = c01(x); return x * x * (3 - 2 * x); }, sm = x => { x = c01(x); return x * x * x * (x * (x * 6 - 15) + 10); };
-  let active = null; const origin = new THREE.Vector2();
-  const P = { x: 0, y: -99, z: 0 }, V = { x: 0, y: 0, z: 0 }, Rt = { x: .4, y: -TAU * .6, z: .3 }, RV = { x: 0, y: 0, z: 0 };
-  let S = .5, SV = 0, EX = 0, EXV = 0, GL = 0, turn = 0, born = false;
-  // hand: 0 at the top of the page, 1 when the first chapter locks in place. q: 0..3 through the three chapters.
-  let hand = 0, q = 0, TH = 0, THV = 0, thInit = false;
-  const col = new THREE.Color(0x202226), colT = new THREE.Color();
-  const measure = () => {
-    for (const s of stages) {
-      const r = s.el.getBoundingClientRect();
-      s.w = r.width / cw * W; s.h = r.height / ch * H; s.x = ((r.left + r.width / 2) / cw - .5) * W; s.y = -((r.top + r.height / 2) / ch - .5) * H;
-      s.vis = Math.max(0, Math.min(r.bottom, innerHeight) - Math.max(r.top, 0)) * r.width;
-      s.near = r.bottom > -innerHeight * .6 && r.top < innerHeight * 1.6;
-    }
-    if (discEl && stickyEl) {
-      const r = discEl.getBoundingClientRect(), span = r.height - stickyEl.offsetHeight;
-      hand = c01(1 - r.top / ((heroEl && heroEl.offsetHeight) || innerHeight));
-      q = span > 0 ? Math.min(.999, Math.max(0, -r.top / span)) * 3 : 0;
-    }
-    let best = active;
-    for (const s of stages) if (s.vis > (best ? best.vis * (best === active ? 1.2 : 1) : 0)) best = s;
-    const from = active; active = best;
-    if (!active) return;
-    // between the hero and the first chapter the phone is carried from one stage to the other by the scroll itself,
-    // so it holds its place on screen while the page moves behind it
-    let nx = active.x, ny = active.y;
-    if (pair(active)) { nx = lerp(sHero.x, sDisc.x, hand); ny = lerp(sHero.y, sDisc.y, hand); }
-    if (from && from !== active && !(pair(from) && pair(active))) {
-      let wy = P.y + origin.y; if (Math.abs(wy - ny) > H * 1.1) { wy = ny + Math.sign(wy - ny || 1) * H * .95; V.y = 0; }
-      P.x = P.x + origin.x - nx; P.y = wy - ny;
-    }
-    origin.set(nx, ny);
-  };
-  const POSES = {
-    hero: { rx: -.07, ry: -.38, rz: .06, c: 0x202226, gl: .42, s: 0, k: 1.04, ex: 0 },
-    d0: { rx: -.04, ry: -.4, rz: .04, c: 0x0c0c0e, gl: 0, s: 1, k: 1, ex: 0 },
-    d1: { rx: -.02, ry: .4, rz: -.05, c: 0xff4b14, gl: .4, s: 2, k: 1, ex: 0 },
-    d2: { rx: -.26, ry: -.74, rz: .12, c: 0xd6d4ce, gl: 0, s: 3, k: .8, ex: 1 },
-    end: { rx: -.08, ry: .42, rz: -.06, c: 0x202226, gl: .45, s: 4, k: 1, ex: 0 },
-  };
-  const LINE = [POSES.hero, POSES.d0, POSES.d1, POSES.d2];
-  // One full turn per change of screen, tied to the scroll: th counts turns (0 hero, 1 strategy, 2 content, 3 build).
-  // Inside a chapter the phone only drifts a few degrees; the turn happens across the hand-over between two chapters.
-  const DRIFT = .06, FLIP = .17;
-  const turnsAt = () => sm((hand - .2) / .62) + (1 - DRIFT) * (sm((q - (1 - FLIP)) / (2 * FLIP)) + sm((q - (2 - FLIP)) / (2 * FLIP))) + DRIFT * (q - .5) + .5 * DRIFT * (1 - hand);
-  const fitOf = s => Math.min(s.h * .8 / PH, s.w * .74 / (PW * 1.3));
-
-  /* ---------- pointer: drag to spin ---------- */
-  const ray = new THREE.Raycaster(), ndc = new THREE.Vector2(), ptr = { x: 0, y: 0, in: false };
-  const U = { x: 0, y: 0, vx: 0, vy: 0 }; let drag = null, hover = false, eat = false;
-  const setPtr = e => { ptr.x = e.clientX / cw * 2 - 1; ptr.y = -(e.clientY / ch * 2 - 1); ptr.in = true; };
-  const hit = () => { if (!phone.visible) return false; ndc.set(ptr.x, ptr.y); ray.setFromCamera(ndc, camera); return ray.intersectObject(proxy, false).length > 0; };
-  const blocked = e => !active || !active.near || e.target.closest('.nav,.menu,dialog') || document.body.classList.contains('locked');
-  addEventListener('pointermove', e => {
-    setPtr(e);
-    if (drag && e.pointerId === drag.id) {
-      const dx = e.clientX - drag.lx, dy = e.clientY - drag.ly; drag.lx = e.clientX; drag.ly = e.clientY;
-      if (drag.touch) {
-        // a finger that lands on the phone is usually about to scroll: only a clearly sideways drag spins it
-        if (!drag.far) { const ax = Math.abs(e.clientX - drag.sx), ay = Math.abs(e.clientY - drag.sy); if (ax > 10 && ax > ay * 1.4) { drag.far = true; eat = true; } return; }
-        U.y += dx * .011; U.vy = dx * .6; return;
-      }
-      U.y += dx * .011; U.x = Math.max(-.9, Math.min(.9, U.x + dy * .007)); U.vy = dx * .6; U.vx = dy * .3;
-      if (Math.hypot(e.clientX - drag.sx, e.clientY - drag.sy) > 8) { drag.far = true; eat = true; }
-    }
-  }, { passive: true });
-  addEventListener('pointerdown', e => {
-    if (e.button || blocked(e)) return; setPtr(e); if (!hit()) return;
-    if (e.pointerType === 'mouse') e.preventDefault();
-    drag = { id: e.pointerId, lx: e.clientX, ly: e.clientY, sx: e.clientX, sy: e.clientY, far: false, touch: e.pointerType !== 'mouse' }; root.classList.add('grabbing');
-  }, { passive: false });
-  const release = e => { if (!drag || e.pointerId !== drag.id) return; drag = null; root.classList.remove('grabbing'); setTimeout(() => eat = false, 0); };
-  addEventListener('pointerup', release); addEventListener('pointercancel', release);
-  addEventListener('click', e => { if (eat) { e.preventDefault(); e.stopPropagation(); } }, true);
-  document.addEventListener('pointerleave', () => ptr.in = false);
-
-  /* ---------- loop ---------- */
-  const sp = (x, v, target, k, c, dt) => v + ((target - x) * k - v * c) * dt;
-  let heroIdx = 0, heroClock = 0, fr = 0, last = performance.now(), t0 = last, sy = scrollY, sv = 0, shown = false, wasNear = true, wasEnd = false, dirty = true, held = false;
+  const v3 = new THREE.Vector3(), dim = new THREE.Color(0x3c3c3c), lit = new THREE.Color(0xffffff);
+  const still = box.querySelector('.still'), heroR = () => still.offsetWidth / 2; // sized in the stylesheet
+  let clock = performance.now(), enter = 0, first = true, was = false;
+  const P = { q: 0 };
   const frame = now => {
     requestAnimationFrame(frame);
-    const dt = Math.min(.034, (now - last) / 1000); last = now; if (document.hidden) return;
-    measure();
-    if (!active || !active.near) { if (wasNear) { renderer.clear(); wasNear = false; } return; }
-    wasNear = true;
-    const t = (now - t0) / 1000, atEnd = active.name === 'end';
-    if (!born) { if (!window.__go) return; born = true; phone.visible = true; P.x = 0; P.y = -H * 1.05; S = .55; }
-
-    // turns follow the scroll, eased so the phone never snaps or overshoots
-    const thT = atEnd ? 3 : turnsAt();
-    if (!thInit || reduced) { TH = thT; THV = 0; thInit = true; } else { THV = sp(TH, THV, thT, 120, 22, dt); TH += THV * dt; }
-    const near = TH - Math.round(TH), away = Math.sin(near * Math.PI) ** 2;   // 0 facing us, 1 with its back to us
-
-    // in the hero the phone presents all four screens in turn; the clock holds while the page is being scrolled
-    const cycling = !atEnd && hand < .08 && !reduced;
-    if (cycling !== !held) { held = !cycling; root.classList.toggle('hero-hold', held); }
-    let timed = false;
-    if (cycling) { heroClock += dt; if (heroClock >= 4.6) { heroClock = 0; heroIdx = (heroIdx + 1) % 4; timed = true; } }
-    if (root.dataset.hs !== String(heroIdx)) root.dataset.hs = heroIdx;
-    const want = atEnd ? 4 : TH < .5 ? heroIdx : TH < 1.5 ? 1 : TH < 2.5 ? 2 : 3;
-    if (want !== cur) {
-      // scroll-driven changes happen while the back of the phone faces us, so they need no fade;
-      // timed ones (the hero cycle, arriving at the contact section) keep their spin and fade
-      const spin = timed || atEnd || wasEnd;
-      if (spin && !reduced) turn += timed || want > cur ? -1 : 1;
-      prev = cur; prevT = curT; cur = want; tScr = 0; dirty = true; mix = spin || reduced ? 0 : 1;
+    const dt = Math.min(.05, (now - clock) / 1000); clock = now;
+    const er = endEl.getBoundingClientRect(), tr = track.getBoundingClientRect(), vh = innerHeight, inTrack = tr.bottom > 0, inEnd = er.top < vh && er.bottom > 0;
+    if (document.hidden || (!inTrack && !inEnd)) { if (was) { renderer.clear(); was = false; } return; }
+    was = true;
+    const q = window.__q || { i: 0, f: 0, m: 0 }, set = small.matches ? tall : wide, t = now / 1000;
+    const host = inTrack ? box : endEl; if (canvas.parentNode !== host) host.appendChild(canvas); resize();
+    const bh = box.offsetHeight, px = W / cw; // world units per css pixel
+    if (window.__go) enter += (1 - enter) * (1 - Math.exp(-dt * 2.6));
+    let cx, cy, R, rx, ry, rz, open, act = -1;
+    if (inTrack) {
+      const goal = q.i + q.m; P.q += (goal - P.q) * (1 - Math.exp(-dt * 9)); if (Math.abs(goal - P.q) > 2) P.q = goal;
+      const i = Math.min(4, Math.floor(P.q + 1e-4)), k = clamp(P.q - i), a = set[i], b = set[Math.min(4, i + 1)], rad = p => p.r === 'hero' ? heroR() : p.r / 100 * (small.matches ? Math.min(bh, cw * 2) : Math.min(bh, cw * .66));
+      cx = cw / 2 + lerp(a.x, b.x, k) / 100 * cw; cy = bh / 2 - lerp(a.y, b.y, k) / 100 * bh - (small.matches ? lerp(i === 0 ? 3 : 0, 0, k) / 100 * bh : 0);
+      R = lerp(rad(a), rad(b), k) * (1 - Math.sin(k * Math.PI) * .1);
+      rx = lerp(a.rx, b.rx, k); rz = lerp(a.rz, b.rz, k);
+      ry = lerp(a.ry, b.ry, k) + (i + k) * TAU + (q.i > 1 ? (q.f - .4) * .5 * (1 - q.m) : 0);
+      open = lerp(a.open, b.open, k); act = k > .55 ? b.act : a.act;
+    } else {
+      cx = cw / 2; cy = ch * (small.matches ? .42 : .5); R = Math.min(er.width * .36, er.height * .34);
+      rx = .1; ry = -.3 + clamp(er.top / vh) * 3.2; rz = 0; open = 0;
     }
-    wasEnd = atEnd;
-    const facing = Math.abs(near) < .22;
-    if (facing || mix < 1) tScr += dt;   // each screen plays its short intro once it is in view, and always finishes
-    if (mix < 1) mix = Math.min(1, mix + dt * 2.2);
-    curT = tScr;
-    const live = cur === 2 && !reduced && facing; if (live && vid.paused) vid.play().catch(() => {}); else if (!live && !vid.paused) vid.pause();
-    if (dirty || ((mix < 1 || (facing && tScr < 2) || (live && vid.readyState >= 2)) && (fr++ & 1))) { paint(); dirty = false; }
-
-    sv += ((scrollY - sy) / Math.max(dt, .001) - sv) * .12; sy = scrollY;
-    const lean = reduced || coarse ? 0 : Math.max(-.16, Math.min(.16, sv * .00012));
-    if (!coarse && !drag) { const h = ptr.in && !document.body.classList.contains('locked') && hit(); if (h !== hover) { hover = h; document.body.classList.toggle('can-grab', h); } }
-    if (!drag) { U.vy = sp(U.y, U.vy, 0, 16, 3.4, dt); U.y += U.vy * dt; U.vx = sp(U.x, U.vx, 0, 22, 5, dt); U.x += U.vx * dt; }
-
-    // pose: blended along the scroll, never switched
-    let p = POSES.end, pb = POSES.end, pf = 0;
-    if (!atEnd) { const i = Math.max(0, Math.min(2, Math.floor(TH))); p = LINE[i]; pb = LINE[i + 1]; pf = ss((TH - i - .2) / .6); }
-    const m = k => lerp(p[k], pb[k], pf);
-    const s = active, fit = (pair(s) ? lerp(fitOf(sHero), fitOf(sDisc), hand) : fitOf(s)) * m('k');
-    let tx = 0, ty = 0, rx = m('rx') + lean + U.x, ry = m('ry') + turn * TAU + U.y, rz = m('rz');
-    if (!reduced) {
-      const calm = 1 - away;
-      ty += Math.sin(t * .9) * .07 * calm + away * .1; rz += Math.sin(t * .6) * .02 * calm; rx += Math.sin(t * .7) * .025 * calm;
-      // a slight bank through each turn, like a phone being turned over in the hand
-      rx += Math.sin(near * TAU) * .07; rz -= Math.sin(near * TAU) * .04;
-      if (!atEnd) { const idle = 1 - ss(hand / .3); ry += Math.sin(t * .5) * .26 * idle; rx += Math.sin(t * .37) * .05 * idle; }
-    }
-    if (!coarse && ptr.in && !reduced && !drag) { ry += ptr.x * .22; rx -= ptr.y * .14; tx += ptr.x * .08; }
-    V.x = sp(P.x, V.x, tx, 70, 16.7, dt); V.y = sp(P.y, V.y, ty, 70, 16.7, dt); P.x += V.x * dt; P.y += V.y * dt;
-    RV.x = sp(Rt.x, RV.x, rx, 60, 15.5, dt); RV.y = sp(Rt.y, RV.y, ry, 24, 7.6, dt); RV.z = sp(Rt.z, RV.z, rz, 60, 15.5, dt);
-    Rt.x += RV.x * dt; Rt.y += RV.y * dt; Rt.z += RV.z * dt;
-    SV = sp(S, SV, fit * (hover || drag ? 1.03 : 1) * (1 - away * .1), 80, 17.9, dt); S += SV * dt;
-    const open = ss((q - 2.2) / .45); EXV = sp(EX, EXV, m('ex') * (reduced ? 1 : open), 50, 14.2, dt); EX += EXV * dt; const e = Math.max(0, EX);
-    GL += (m('gl') - GL) * Math.min(1, dt * 4);
-    colT.set(pf < .5 ? p.c : pb.c); col.lerp(colT, Math.min(1, dt * 5)); bodyMat.color.copy(col);
-
-    phone.position.set(P.x + origin.x, P.y + origin.y, 0); phone.rotation.set(Rt.x, Rt.y - (reduced ? 0 : TH * TAU), Rt.z); phone.scale.setScalar(S);
-    screenG.position.z = e * .7; wire.position.z = FZ + .001 + e * .35; wire.material.opacity = Math.min(1, e * 1.4); wire.visible = e > .01;
-    glass.position.z = FZ + .004 + e * 1.3; glassEdge.material.opacity = Math.min(.07, e * .07);
-    glow.position.set(phone.position.x, phone.position.y, -2); glow.scale.setScalar(S * 6.4); glow.material.opacity = GL;
-    // orbit lives in the hero only: it opens with the entrance and widens away on scroll
-    const hp2 = s.name === 'hero' ? Math.min(1, Math.max(0, scrollY / (innerHeight * .7))) : 1, oOn = false;
-    OV = sp(OS, OV, oOn ? 1 : 0, 26, 8.5, dt); OS += OV * dt; const os = Math.max(0, OS);
-    orbit.visible = os > .01;
-    if (orbit.visible) {
-      const a0 = reduced ? .6 : t * .32 + scrollY * .004;
-      orbit.position.copy(phone.position); orbit.scale.setScalar(S * (os * (1 + hp2 * .9)));
-      orbit.rotation.x = .34 + (reduced ? 0 : Math.sin(t * .4) * .05 + (coarse ? 0 : -ptr.y * .08)); orbit.rotation.z = -.2 + (coarse || reduced ? 0 : ptr.x * .05);
-      ring2.rotation.z = -a0 * .6; ringMat.opacity = .22 * os * (1 - hp2); ringHot.opacity = .7 * os * (1 - hp2); beadMat.opacity = .92 * (1 - hp2);
-      beads.forEach((b, i) => {
-        const a = a0 + i * TAU / 3, r = RR; b.position.set(Math.cos(a) * r, 0, Math.sin(a) * r); b.visible = hp2 < .95;
-        const el = sats[i]; if (!el) return;
-        b.getWorldPosition(wv); const depth = Math.sin(a), k = camera.position.z / (camera.position.z - wv.z);
-        const lim = Math.max(40, Math.min(active.w / W * cw, cw) / 2 - 58), px = Math.max(-lim, Math.min(lim, (wv.x * k - origin.x) / W * cw)), py = -(wv.y * k - origin.y) / H * ch;
-        const o = Math.max(0, Math.min(1, .5 + depth * .75)) * os * (1 - hp2 * 1.6);
-        el.style.opacity = Math.max(0, o).toFixed(3); el.style.transform = `translate3d(${px.toFixed(1)}px,${(py - 30).toFixed(1)}px,0) translate(-50%,-100%) scale(${(.82 + depth * .16).toFixed(3)})`;
-      });
-    } else sats.forEach(el => { el.style.opacity = 0; });
+    tilt.x += ((ptr.y * .16) - tilt.x) * Math.min(1, dt * 5); tilt.y += ((ptr.x * .3) - tilt.y) * Math.min(1, dt * 5);
+    if (drag === null) { spin += sv; sv *= Math.exp(-dt * 2.2); if (Math.abs(sv) < .004) spin += (Math.round(spin / TAU) * TAU - spin) * Math.min(1, dt * 2); }
+    coin.position.set((cx - cw / 2) * px, -(cy - ch / 2) * px + Math.sin(t * .9) * .03, 0);
+    coin.rotation.set(rx + tilt.x + Math.sin(t * .6) * .03, ry + tilt.y + spin + Math.sin(t * .45) * .09 - (1 - enter) * 2.4, rz);
+    coin.scale.setScalar(R * px);
+    const split = open > .004 || letters.some(l => l.o > .004 || l.z > .004);
+    whole.visible = !split;
+    letters.forEach((l, n) => {
+      const on = act === n, gz = open * (act < 0 ? .3 + n * .1 : on ? .5 : .02), go = open * (act < 0 ? 1 : 0);
+      l.z += (gz - l.z) * Math.min(1, dt * 6); l.o += (go - l.o) * Math.min(1, dt * 6); l.t += ((act < 0 || on ? 1 : 0) - l.t) * Math.min(1, dt * 6);
+      l.m.visible = split; l.m.position.set(l.out[0] * l.o, l.out[1] * l.o, T + l.z); l.m.material.color.copy(dim).lerp(lit, l.t);
+    });
+    shade.position.set(coin.position.x + .12 * R * px, coin.position.y - .2 * R * px, -2); shade.scale.setScalar(R * px * (12 + 2) / 12);
     renderer.render(scene, camera);
-    if (!shown) { shown = true; root.classList.add('gl'); }
+    if (q.i === 1 && inTrack) { coin.updateMatrixWorld(); tags.forEach((el, n) => { const l = letters[n]; v3.set([.78, .25, -.55][n], [-.62, 1.03, -.98][n], T + l.z + .1).applyMatrix4(coin.matrixWorld).project(camera); const w = el.offsetWidth / 2; el.style.transform = `translate(${clamp((v3.x + 1) / 2 * cw - w, 12, cw - w * 2 - 12).toFixed(1)}px,${((1 - v3.y) / 2 * ch - 20).toFixed(1)}px)`; }); }
+    if (first) { first = false; root.classList.add('gl'); window.__sceneReady = true; }
   };
-  phone.visible = true; try { renderer.compile(scene, camera); } catch (e) {} phone.visible = false;
-  window.__sceneReady = true;
   requestAnimationFrame(frame);
   canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); root.classList.remove('gl'); });
   canvas.addEventListener('webglcontextrestored', () => root.classList.add('gl'));
