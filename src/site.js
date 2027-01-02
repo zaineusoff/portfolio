@@ -83,6 +83,7 @@ import Lenis from 'lenis';
     const s = `rgb(${c.map(Math.round)})`; if (s !== skinNow) skin.style.backgroundColor = skinNow = s;
   };
   const heroCopy = $('.hero-copy');
+  const keep = $('.keep'); let rest = 0;
   let step = -1, queued = false, lastY = scrollY, curSec = null;
   const setStep = n => {
     if (n === step) return; step = n; root.dataset.step = n; disc.dataset.step = n;
@@ -102,6 +103,7 @@ import Lenis from 'lenis';
     // scene.js uses the same numbers, so change both together.
     const d = p * 15.2, cq = d < 3 ? d / 3 : d < 8.4 ? 1 + (d - 3) / 5.4 : d < 9 ? 2 + (d - 8.4) / 3 : Math.min(2.999, 2.2 + (d - 9) / 6.2 * .8);
     root.classList.toggle('in-chapters', r.bottom > vh * 1.02); // from the top of the page until the last chapter lets go
+    const keepOn = r.top < vh * .05 && r.bottom > vh * 1.02; keep.classList.toggle('on', keepOn); keep.inert = !keepOn;
     if (!fine && !reduced) heroCopy.style.opacity = Math.max(0, 1 - y / (vh * .28)).toFixed(3); // the phone travels over this text, so it clears the way first
     setStep(Math.floor(cq)); window.__lp = cq - Math.floor(cq);
     chips.forEach(c => c.classList.toggle('on', +c.dataset.s === step && (reduced || (window.__lp > +c.dataset.at && window.__lp < .94))));
@@ -109,7 +111,7 @@ import Lenis from 'lenis';
       // only the chapter on screen is moved; the other two are hidden and cost nothing
       words.forEach((w, i) => { if (+w.dataset.s === step) w.style.transform = `translate3d(${(i % 2 ? -46 + p * 46 : -p * 46).toFixed(2)}%,0,0)`; });
       if (rail) rail.style.transform = `scaleX(${p.toFixed(3)})`;
-      if (!reduced) chips.forEach(c => { if (+c.dataset.s === step) c.style.translate = `0 ${((.5 - window.__lp) * 140 * (+c.dataset.d || 1)).toFixed(1)}px`; });
+      if (!reduced) chips.forEach(c => { if (+c.dataset.s === step) c.style.translate = `0 ${((.5 - window.__lp) * (innerWidth > 900 ? 140 : 64) * (+c.dataset.d || 1)).toFixed(1)}px`; });
     }
     if (!reduced) {
       orbs.forEach((o, i) => o.style.transform = `translate3d(0,${(-y * [.12, .2, .07][i]).toFixed(1)}px,0)`);
@@ -125,6 +127,8 @@ import Lenis from 'lenis';
     const y = step < 2 ? top + span * [3.9, 9.6][step] / 15.2 : top + disc.offsetHeight - 30;
     lenis ? lenis.scrollTo(y, { duration: 2 }) : scrollTo({ top: y, behavior: reduced ? 'auto' : 'smooth' });
   });
+  // it steps back while the page is moving and comes forward again once the visitor pauses
+  addEventListener('scroll', () => { keep.classList.add('moving'); clearTimeout(rest); rest = setTimeout(() => keep.classList.remove('moving'), 220); }, { passive: true });
   addEventListener('scroll', () => { if (!queued) { queued = true; requestAnimationFrame(onScroll); } }, { passive: true });
   addEventListener('resize', () => { onScroll(); setLens(curSec); }); onScroll();
 

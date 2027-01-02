@@ -926,3 +926,13 @@ dialog::backdrop{background:rgba(190,218,240,.6)}
 }
 @media(max-width:900px){.contact-grid{grid-template-columns:minmax(0,1fr)}.contact-copy{min-width:0}}
 @media(max-width:385px){.socials{gap:6px}.socials a{padding:13px 11px;font-size:13px}.reach a b{font-size:15px}}
+
+/* keep scrolling: floats on the screen itself, rises in as the first chapter settles, sinks away after the last */
+.js .keep{position:fixed;z-index:20;opacity:0;visibility:hidden;transform:translateY(46px) scale(.86);transition:opacity .35s ease-in,transform .45s cubic-bezier(.5,0,.75,.3),visibility 0s .45s}
+.js .keep.on{opacity:1;visibility:visible;transform:none;transition:opacity .5s ease-out,transform .95s cubic-bezier(.22,1.5,.36,1),visibility 0s}
+.js .keep.on.moving{opacity:.62;transform:translateY(5px) scale(.94);transition:opacity .35s ease-out,transform .5s cubic-bezier(.16,1,.3,1),visibility 0s}
+/* the arrow drops through and the next one follows, instead of bobbing in place */
+.keep svg{animation:keepdrop 1.9s cubic-bezier(.6,0,.2,1) infinite}
+@keyframes keepdrop{0%{transform:translateY(-13px);opacity:0}30%,62%{transform:none;opacity:1}100%{transform:translateY(13px);opacity:0}}
+@media(prefers-reduced-motion:reduce){.js .keep,.js .keep.on,.js .keep.on.moving{transform:none}.keep svg{animation:none}}
+@media(max-width:900px){.chip[style*="top:6"]{margin-top:-28px}} /* the lower cards stay clear of the heading */
