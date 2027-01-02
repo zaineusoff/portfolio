@@ -6,7 +6,7 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 const root = document.documentElement, canvas = document.getElementById('gl');
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const coarse = matchMedia('(hover: none)').matches;
-const HOT = '#FF4B14', INK = '#0B0B0C', PAPER = '#F4F1EA';
+const HOT = '#A8D3F5', SUN = '#FFE694', DEEP = '#2D6DA3', INK = '#1E2D3D', PAPER = '#FFFFFF', GREY = '#5B6F83';
 const PW = 1.5, PH = 3.1, R = .26, TAU = Math.PI * 2;
 
 let renderer;
@@ -34,7 +34,7 @@ async function init() {
   const pm = new THREE.PMREMGenerator(renderer);
   scene.environment = pm.fromScene(new RoomEnvironment(), .04).texture;
   const key = new THREE.DirectionalLight(0xffffff, 1.6); key.position.set(-4, 5, 6); scene.add(key);
-  const rim = new THREE.DirectionalLight(0xff6a3a, 2.2); rim.position.set(5, -2, -4); scene.add(rim);
+  const rim = new THREE.DirectionalLight(0xa8d3f5, 1.6); rim.position.set(5, -2, -4); scene.add(rim);
 
   let cw = 0, ch = 0, W = 1, H = 1;
   const resize = () => {
@@ -57,7 +57,7 @@ async function init() {
   const phone = new THREE.Group(); phone.visible = false; scene.add(phone);
   const bodyGeo = new THREE.ExtrudeGeometry(rr(PW - .06, PH - .06, R - .03), { depth: .1, bevelEnabled: true, bevelThickness: .035, bevelSize: .03, bevelSegments: 6, curveSegments: 24 });
   bodyGeo.center();
-  const bodyMat = new THREE.MeshPhysicalMaterial({ color: 0x202226, metalness: .92, roughness: .3, clearcoat: .5, clearcoatRoughness: .25, envMapIntensity: 1.25 });
+  const bodyMat = new THREE.MeshPhysicalMaterial({ color: 0xf3f8fd, metalness: .08, roughness: .36, clearcoat: .5, clearcoatRoughness: .25, envMapIntensity: 1.25 });
   phone.add(new THREE.Mesh(bodyGeo, bodyMat));
   const FZ = .086;
   const dark = new THREE.MeshStandardMaterial({ color: 0x050506, metalness: .6, roughness: .12 });
@@ -78,16 +78,16 @@ async function init() {
   const K = .8, scr = document.createElement('canvas'); scr.width = Math.round(SW * K); scr.height = Math.round(SH * K); const g = scr.getContext('2d');
   const scrTex = new THREE.CanvasTexture(scr); scrTex.colorSpace = THREE.SRGBColorSpace; scrTex.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
   const screenG = new THREE.Group(); phone.add(screenG);
-  const bezel = new THREE.Mesh(flat(PW - .05, PH - .05, R - .025), new THREE.MeshBasicMaterial({ color: 0x020203 })); bezel.position.z = FZ; screenG.add(bezel);
+  const bezel = new THREE.Mesh(flat(PW - .05, PH - .05, R - .025), new THREE.MeshBasicMaterial({ color: 0x1e2d3d })); bezel.position.z = FZ; screenG.add(bezel);
   const display = new THREE.Mesh(flat(PW - .16, PH - .16, R - .08), new THREE.MeshBasicMaterial({ map: scrTex, toneMapped: false })); display.position.z = FZ + .002; screenG.add(display);
-  const glass = new THREE.Mesh(flat(PW - .05, PH - .05, R - .025), new THREE.MeshStandardMaterial({ color: 0x000000, metalness: 1, roughness: .06, envMapIntensity: .55, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }));
+  const glass = new THREE.Mesh(flat(PW - .05, PH - .05, R - .025), new THREE.MeshStandardMaterial({ color: 0xffffff, metalness: 1, roughness: .06, envMapIntensity: .7, transparent: true, opacity: .035, depthWrite: false }));
   glass.position.z = FZ + .004; phone.add(glass);
-  const glassEdge = new THREE.Mesh(flat(PW - .05, PH - .05, R - .025), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0, depthWrite: false }));
+  const glassEdge = new THREE.Mesh(flat(PW - .05, PH - .05, R - .025), new THREE.MeshBasicMaterial({ color: 0xa8d3f5, transparent: true, opacity: 0, depthWrite: false }));
   glass.add(glassEdge);
 
   // wireframe layer, only seen when the phone opens
   const wc = document.createElement('canvas'); wc.width = SW; wc.height = SH;
-  { const w = wc.getContext('2d'); w.strokeStyle = HOT; w.lineWidth = 5; w.fillStyle = 'rgba(255,75,20,.10)';
+  { const w = wc.getContext('2d'); w.strokeStyle = DEEP; w.lineWidth = 5; w.fillStyle = 'rgba(168,211,245,.35)';
     const box = (x, y, bw, bh) => { w.beginPath(); w.roundRect(x, y, bw, bh, 18); w.fill(); w.stroke(); };
     box(40, 60, 560, 90); box(40, 190, 560, 420); w.beginPath(); w.moveTo(40, 190); w.lineTo(600, 610); w.moveTo(600, 190); w.lineTo(40, 610); w.stroke();
     box(40, 650, 270, 250); box(330, 650, 270, 250); box(40, 940, 560, 70); box(40, 1040, 560, 70); box(40, 1140, 360, 70); box(40, SH - 150, 560, 90); }
@@ -98,7 +98,7 @@ async function init() {
   // glow behind the phone
   const gc = document.createElement('canvas'); gc.width = gc.height = 256;
   { const x = gc.getContext('2d'), gr = x.createRadialGradient(128, 128, 0, 128, 128, 128); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(.35, 'rgba(255,255,255,.35)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = gr; x.fillRect(0, 0, 256, 256); }
-  const glow = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(gc), color: HOT, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false }));
+  const glow = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(gc), color: HOT, transparent: true, opacity: 0, depthWrite: false, toneMapped: false }));
   scene.add(glow);
 
   /* ---------- hero orbit: two rings and three glass beads that carry the labels ---------- */
@@ -128,25 +128,25 @@ async function init() {
   const screens = [
     t => { // hero
       cover(imgPortrait, .5, .2);
-      const gr = g.createLinearGradient(0, SH * .35, 0, SH); gr.addColorStop(0, 'rgba(11,11,12,0)'); gr.addColorStop(.75, 'rgba(11,11,12,.92)'); g.fillStyle = gr; g.fillRect(0, 0, SW, SH);
+      g.fillStyle = PAPER; g.beginPath(); g.roundRect(0, SH - 450, SW, 520, 44); g.fill();
       mono('ZAIN.EL', 44, 84, PAPER); mono('2027', SW - 44, 84, PAPER, 22, 'right');
-      g.font = F(800, 96); g.fillStyle = PAPER;
+      g.font = F(800, 96); g.fillStyle = INK;
       ['Strategy.', 'Content.', 'Build.'].forEach((s, i) => { g.globalAlpha = ease((t - .25 - i * .12) * 2.2); g.fillText(s, 40, SH - 330 + i * 98); }); g.globalAlpha = 1;
-      g.fillStyle = HOT; g.fillRect(44, SH - 96, 22, 22); mono('PORTFOLIO 2027', 84, SH - 77, PAPER, 20);
+      g.fillStyle = HOT; g.fillRect(44, SH - 96, 22, 22); mono('PORTFOLIO 2027', 84, SH - 77, INK, 20);
     },
     t => { // strategy
       g.fillStyle = PAPER; g.fillRect(0, 0, SW, SH); const k = ease(t / 1.5);
-      mono('MONTHLY REVENUE', 44, 96, '#6A675F'); mono('E-COMMERCE', SW - 44, 96, '#6A675F', 22, 'right');
+      mono('MONTHLY REVENUE', 44, 96, GREY); mono('E-COMMERCE', SW - 44, 96, GREY, 22, 'right');
       g.fillStyle = INK; g.font = F(800, 30); g.fillText('RM', 44, 214); g.font = `800 124px Archivo, sans-serif`; g.fillText(fmt(488555 + (606049 - 488555) * k), 40, 322);
       g.fillStyle = HOT; g.beginPath(); g.roundRect(44, 362, 208, 68, 34); g.fill(); g.fillStyle = INK; g.font = F(800, 36); g.fillText('+' + (24 * k).toFixed(1) + '%', 70, 409);
-      mono('MONTH ON MONTH', 276, 406, '#6A675F', 20);
+      mono('MONTH ON MONTH', 276, 406, GREY, 20);
       const base = SH - 330, maxH = 560, bw = 250;
-      [[44, .806, INK, 'BEFORE', 'RM488,555'], [346, 1, HOT, 'AFTER', 'RM606,049']].forEach(([x, v, c, l, n], i) => {
+      [[44, .806, SUN, 'BEFORE', 'RM488,555'], [346, 1, HOT, 'AFTER', 'RM606,049']].forEach(([x, v, c, l, n], i) => {
         const h = maxH * v * ease((t - .1 - i * .18) / 1.2); g.fillStyle = c; g.fillRect(x, base - h, bw, h);
-        mono(l, x, base + 44, '#6A675F', 20); g.fillStyle = INK; g.font = F(700, 34); g.fillText(n, x, base + 90);
+        mono(l, x, base + 44, GREY, 20); g.fillStyle = INK; g.font = F(700, 34); g.fillText(n, x, base + 90);
       });
-      g.fillStyle = 'rgba(11,11,12,.18)'; g.fillRect(44, SH - 190, SW - 88, 2);
-      mono('ORDERS', 44, SH - 132, '#6A675F', 20); g.fillStyle = INK; g.font = F(800, 54); g.fillText(fmt(14798 + (17779 - 14798) * k), 44, SH - 70);
+      g.fillStyle = 'rgba(30,45,61,.14)'; g.fillRect(44, SH - 190, SW - 88, 2);
+      mono('ORDERS', 44, SH - 132, GREY, 20); g.fillStyle = INK; g.font = F(800, 54); g.fillText(fmt(14798 + (17779 - 14798) * k), 44, SH - 70);
       mono('+20.1%', SW - 44, SH - 78, INK, 30, 'right');
     },
     t => { // content
@@ -155,35 +155,35 @@ async function init() {
       gr = g.createLinearGradient(0, SH * .5, 0, SH); gr.addColorStop(0, 'rgba(11,11,12,0)'); gr.addColorStop(.8, 'rgba(11,11,12,.9)'); g.fillStyle = gr; g.fillRect(0, SH * .5, SW, SH * .5);
       g.fillStyle = HOT; g.beginPath(); g.arc(58, 88, 11, 0, TAU); g.fill(); mono('REC  00:' + String(Math.min(59, Math.floor(12 + t * 1))).padStart(2, '0'), 84, 96, PAPER);
       mono('9:16', SW - 44, 96, PAPER, 22, 'right');
-      g.fillStyle = HOT; g.fillRect(44, SH - 520, 108, 108); g.fillStyle = PAPER; g.beginPath(); g.moveTo(84, SH - 494); g.lineTo(84, SH - 438); g.lineTo(128, SH - 466); g.closePath(); g.fill();
+      g.fillStyle = HOT; g.beginPath(); g.roundRect(44, SH - 520, 108, 108, 30); g.fill(); g.fillStyle = INK; g.beginPath(); g.moveTo(84, SH - 494); g.lineTo(84, SH - 438); g.lineTo(128, SH - 466); g.closePath(); g.fill();
       g.font = F(800, 80); g.fillStyle = PAPER; ['Made for', 'the scroll.'].forEach((s, i) => g.fillText(s, 40, SH - 300 + i * 84));
       g.fillStyle = 'rgba(244,241,234,.3)'; g.fillRect(44, SH - 120, SW - 88, 6); g.fillStyle = HOT; g.fillRect(44, SH - 120, (SW - 88) * (.18 + .5 * ease(t / 1.8)), 6);
       mono('TIKTOK · REELS · SHORTS', 44, SH - 66, PAPER, 20);
     },
     t => { // build
-      g.fillStyle = INK; g.fillRect(0, 0, SW, SH);
-      [HOT, '#3a3a3d', '#3a3a3d'].forEach((c, i) => { g.fillStyle = c; g.beginPath(); g.arc(58 + i * 34, 84, 10, 0, TAU); g.fill(); });
-      mono('site.js', SW - 44, 92, '#8E8A80', 22, 'right');
+      g.fillStyle = '#F4F9FE'; g.fillRect(0, 0, SW, SH);
+      [HOT, SUN, '#D3E0EC'].forEach((c, i) => { g.fillStyle = c; g.beginPath(); g.arc(58 + i * 34, 84, 10, 0, TAU); g.fill(); });
+      mono('site.js', SW - 44, 92, GREY, 22, 'right');
       const code = [['const', ' site', ' = {'], ['', '  strategy', ': true,'], ['', '  story', ': true,'], ['', '  speed', ': "fast",'], ['', '}', ''], ['', '', ''], ['await', ' ship', '(site)']];
       const shown = t * 9; g.font = F(500, 34, 'mono');
       code.forEach((ln, i) => { if (i > shown) return; let x = 44; const y = 210 + i * 58;
-        mono(String(i + 1).padStart(2, '0'), x, y, '#4a4a4d', 26); x += 62; g.font = F(500, 34, 'mono');
-        [[ln[0], HOT], [ln[1], PAPER], [ln[2], '#8E8A80']].forEach(([s, c]) => { g.fillStyle = c; g.fillText(s, x, y); x += g.measureText(s).width; }); });
+        mono(String(i + 1).padStart(2, '0'), x, y, '#8296A8', 26); x += 62; g.font = F(500, 34, 'mono');
+        [[ln[0], DEEP], [ln[1], INK], [ln[2], GREY]].forEach(([s, c]) => { g.fillStyle = c; g.fillText(s, x, y); x += g.measureText(s).width; }); });
       const k = ease((t - .7) / 1); g.globalAlpha = k; const y0 = 700 + (1 - k) * 60;
-      g.fillStyle = '#17171a'; g.beginPath(); g.roundRect(44, y0, SW - 88, 500, 28); g.fill();
-      mono('PREVIEW', 78, y0 + 62, '#8E8A80', 20); g.fillStyle = PAPER; g.font = F(800, 62); g.fillText('Ideas become', 76, y0 + 160); g.fillText('products.', 76, y0 + 226);
-      g.fillStyle = '#2a2a2e'; g.fillRect(78, y0 + 270, 330, 14); g.fillRect(78, y0 + 304, 250, 14);
+      g.fillStyle = '#FFF0B3'; g.beginPath(); g.roundRect(44, y0, SW - 88, 500, 28); g.fill();
+      mono('PREVIEW', 78, y0 + 62, GREY, 20); g.fillStyle = INK; g.font = F(800, 62); g.fillText('Ideas become', 76, y0 + 160); g.fillText('products.', 76, y0 + 226);
+      g.fillStyle = 'rgba(30,45,61,.14)'; g.fillRect(78, y0 + 270, 330, 14); g.fillRect(78, y0 + 304, 250, 14);
       g.fillStyle = HOT; g.beginPath(); g.roundRect(78, y0 + 370, 250, 84, 42); g.fill(); g.fillStyle = INK; g.font = F(800, 32); g.fillText('Ship it  →', 116, y0 + 424);
-      g.globalAlpha = 1; mono('WEB · APPS · AUTOMATION', 44, SH - 66, '#8E8A80', 20);
+      g.globalAlpha = 1; mono('WEB · APPS · AUTOMATION', 44, SH - 66, GREY, 20);
     },
     t => { // contact
       g.fillStyle = HOT; g.fillRect(0, 0, SW, SH);
       mono('GET IN TOUCH', 44, 96, INK); g.fillStyle = INK; g.fillRect(SW - 66, 76, 22, 22);
       g.font = F(800, 150); ["Let's", 'talk.'].forEach((s, i) => { g.globalAlpha = ease((t - .15 - i * .12) * 2); g.fillText(s, 36, 330 + i * 140); }); g.globalAlpha = 1;
       [['WHATSAPP', '+60 11-2313 3696'], ['EMAIL', 'zainthworkspace'], ['LINKEDIN', 'awangku-asad']].forEach(([l, v], i) => {
-        const y = SH - 520 + i * 150; g.fillStyle = INK; g.beginPath(); g.roundRect(44, y, SW - 88, 124, 26); g.fill();
-        mono(l, 76, y + 48, '#8E8A80', 20); g.fillStyle = PAPER; g.font = F(700, 38); g.fillText(v, 76, y + 96);
-        g.fillStyle = HOT; g.font = F(800, 40); g.textAlign = 'right'; g.fillText('→', SW - 76, y + 78); g.textAlign = 'left';
+        const y = SH - 520 + i * 150; g.fillStyle = PAPER; g.beginPath(); g.roundRect(44, y, SW - 88, 124, 26); g.fill();
+        mono(l, 76, y + 48, GREY, 20); g.fillStyle = INK; g.font = F(700, 38); g.fillText(v, 76, y + 96);
+        g.fillStyle = DEEP; g.font = F(800, 40); g.textAlign = 'right'; g.fillText('→', SW - 76, y + 78); g.textAlign = 'left';
       });
     },
   ];
@@ -192,7 +192,7 @@ async function init() {
     g.setTransform(K, 0, 0, K, 0, 0); g.globalAlpha = 1; g.textBaseline = 'alphabetic'; g.textAlign = 'left';
     if (mix < .5) screens[prev](prevT); else screens[cur](curT);
     g.globalAlpha = 1;
-    if (mix < 1) { g.fillStyle = `rgba(11,11,12,${Math.sin(mix * Math.PI)})`; g.fillRect(0, 0, SW, SH); }
+    if (mix < 1) { g.fillStyle = `rgba(255,255,255,${Math.sin(mix * Math.PI)})`; g.fillRect(0, 0, SW, SH); }
     scrTex.needsUpdate = true;
   };
   paint();
@@ -220,7 +220,7 @@ async function init() {
     if (discEl && stickyEl) {
       const r = discEl.getBoundingClientRect(), span = r.height - stickyEl.offsetHeight;
       hand = c01(1 - r.top / ((heroEl && heroEl.offsetHeight) || innerHeight));
-      q = span > 0 ? Math.min(.999, Math.max(0, -r.top / span)) * 3 : 0;
+      const d = span > 0 ? c01(-r.top / span) * 12.8 : 0; q = d < 6.6 ? d / 3 : Math.min(2.999, 2.2 + (d - 6.6) / 6.2 * .8); // same pacing as site.js
     }
     let best = active;
     for (const s of stages) if (s.vis > (best ? best.vis * (best === active ? 1.2 : 1) : 0)) best = s;
@@ -237,11 +237,11 @@ async function init() {
     origin.set(nx, ny);
   };
   const POSES = {
-    hero: { rx: -.07, ry: -.38, rz: .06, c: 0x202226, gl: .42, s: 0, k: 1.04, ex: 0 },
-    d0: { rx: -.04, ry: -.4, rz: .04, c: 0x0c0c0e, gl: 0, s: 1, k: 1, ex: 0 },
-    d1: { rx: -.02, ry: .4, rz: -.05, c: 0xff4b14, gl: .4, s: 2, k: 1, ex: 0 },
-    d2: { rx: -.26, ry: -.74, rz: .12, c: 0xd6d4ce, gl: 0, s: 3, k: .8, ex: 1 },
-    end: { rx: -.08, ry: .42, rz: -.06, c: 0x202226, gl: .45, s: 4, k: 1, ex: 0 },
+    hero: { rx: -.07, ry: -.38, rz: .06, c: 0xf3f8fd, gl: .55, s: 0, k: 1.04, ex: 0 },
+    d0: { rx: -.04, ry: -.4, rz: .04, c: 0xffffff, gl: 0, s: 1, k: 1, ex: 0 },
+    d1: { rx: -.02, ry: .4, rz: -.05, c: 0x8fc8f2, gl: 0, s: 2, k: 1, ex: 0 },
+    d2: { rx: -.26, ry: -.74, rz: .12, c: 0xffe08a, gl: 0, s: 3, k: .8, ex: 1 },
+    end: { rx: -.08, ry: .42, rz: -.06, c: 0xf3f8fd, gl: .55, s: 4, k: 1, ex: 0 },
   };
   const LINE = [POSES.hero, POSES.d0, POSES.d1, POSES.d2];
   // One full turn per change of screen, tied to the scroll: th counts turns (0 hero, 1 strategy, 2 content, 3 build).
@@ -336,18 +336,20 @@ async function init() {
       rx += Math.sin(near * TAU) * .07; rz -= Math.sin(near * TAU) * .04;
       if (!atEnd) { const idle = 1 - ss(hand / .3); ry += Math.sin(t * .5) * .26 * idle; rx += Math.sin(t * .37) * .05 * idle; }
     }
+    if (!atEnd && !reduced) { const w = c01((q - 2.2) / .8); ry += 1.3 * sm((w - .24) / .46) - .5 * sm((w - .78) / .2); rx += .16 * sm((w - .24) / .5); }
     if (!coarse && ptr.in && !reduced && !drag) { ry += ptr.x * .22; rx -= ptr.y * .14; tx += ptr.x * .08; }
     V.x = sp(P.x, V.x, tx, 70, 16.7, dt); V.y = sp(P.y, V.y, ty, 70, 16.7, dt); P.x += V.x * dt; P.y += V.y * dt;
     RV.x = sp(Rt.x, RV.x, rx, 60, 15.5, dt); RV.y = sp(Rt.y, RV.y, ry, 24, 7.6, dt); RV.z = sp(Rt.z, RV.z, rz, 60, 15.5, dt);
     Rt.x += RV.x * dt; Rt.y += RV.y * dt; Rt.z += RV.z * dt;
     SV = sp(S, SV, fit * (hover || drag ? 1.03 : 1) * (1 - away * .1), 80, 17.9, dt); S += SV * dt;
-    const open = ss((q - 2.2) / .45); EXV = sp(EX, EXV, m('ex') * (reduced ? 1 : open), 50, 14.2, dt); EX += EXV * dt; const e = Math.max(0, EX);
+    // build chapter: the phone comes apart early, stays apart while it swings round and its layers breathe, then closes again
+    const u = c01((q - 2.2) / .8), open = ss(u / .2) * (1 + .28 * Math.sin(Math.PI * c01((u - .2) / .62))) * (1 - sm((u - .84) / .13)); EXV = sp(EX, EXV, m('ex') * (reduced ? 1 : open), 50, 14.2, dt); EX += EXV * dt; const e = Math.max(0, EX);
     GL += (m('gl') - GL) * Math.min(1, dt * 4);
-    colT.set(pf < .5 ? p.c : pb.c); col.lerp(colT, Math.min(1, dt * 5)); bodyMat.color.copy(col);
+    colT.set(pf < .5 ? p.c : pb.c); col.lerp(colT, Math.min(1, dt * 5)); bodyMat.color.copy(col); bodyMat.emissive.copy(col).multiplyScalar(.28);
 
     phone.position.set(P.x + origin.x, P.y + origin.y, 0); phone.rotation.set(Rt.x, Rt.y - (reduced ? 0 : TH * TAU), Rt.z); phone.scale.setScalar(S);
     screenG.position.z = e * .7; wire.position.z = FZ + .001 + e * .35; wire.material.opacity = Math.min(1, e * 1.4); wire.visible = e > .01;
-    glass.position.z = FZ + .004 + e * 1.3; glassEdge.material.opacity = Math.min(.07, e * .07);
+    glass.position.z = FZ + .004 + e * 1.3; glassEdge.material.opacity = Math.min(.3, e * .3);
     glow.position.set(phone.position.x, phone.position.y, -2); glow.scale.setScalar(S * 6.4); glow.material.opacity = GL;
     // orbit lives in the hero only: it opens with the entrance and widens away on scroll
     const hp2 = s.name === 'hero' ? Math.min(1, Math.max(0, scrollY / (innerHeight * .7))) : 1, oOn = false;
