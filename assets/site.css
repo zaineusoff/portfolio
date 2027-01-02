@@ -935,4 +935,4 @@ dialog::backdrop{background:rgba(190,218,240,.6)}
 .keep svg{animation:keepdrop 1.9s cubic-bezier(.6,0,.2,1) infinite}
 @keyframes keepdrop{0%{transform:translateY(-13px);opacity:0}30%,62%{transform:none;opacity:1}100%{transform:translateY(13px);opacity:0}}
 @media(prefers-reduced-motion:reduce){.js .keep,.js .keep.on,.js .keep.on.moving{transform:none}.keep svg{animation:none}}
-@media(max-width:900px){.chip[style*="top:6"]{margin-top:-28px}} /* the lower cards stay clear of the heading */
+@media(max-width:900px){.chip[style*="top:6"]{margin-top:-54px}} /* the lower cards stay clear of the heading */
