@@ -223,8 +223,8 @@ async function init() {
   const P = { x: 0, y: -99, z: 0 }, V = { x: 0, y: 0, z: 0 }, Rt = { x: .4, y: -TAU * .6, z: .3 }, RV = { x: 0, y: 0, z: 0 };
   let S = .5, SV = 0, EX = 0, EXV = 0, GL = 0, turn = 0, born = false;
   // hand: 0 at the top of the page, 1 when the first chapter locks in place. q: 0..3 through the three chapters.
-  let hand = 0, q = 0, TH = 0, THV = 0, thInit = false;
-  const col = new THREE.Color(0x202226), colT = new THREE.Color();
+  let hand = 0, lift = 0, flip = 0, q = 0, TH = 0, THV = 0, thInit = false;
+  const col = new THREE.Color(0x202226), colT = new THREE.Color(), colB = new THREE.Color();
   const measure = () => {
     for (const s of stages) {
       const r = s.el.getBoundingClientRect();
@@ -233,9 +233,10 @@ async function init() {
       s.near = r.bottom > -innerHeight * .6 && r.top < innerHeight * 1.6;
     }
     if (discEl && stickyEl) {
-      const r = discEl.getBoundingClientRect(), span = r.height - stickyEl.offsetHeight;
-      hand = c01(1 - r.top / ((heroEl && heroEl.offsetHeight) || innerHeight));
-      const d = span > 0 ? c01(-r.top / span) * 15.2 : 0; q = d < 3 ? d / 3 : d < 8.4 ? 1 + (d - 3) / 5.4 : d < 9 ? 2 + (d - 8.4) / 3 : Math.min(2.999, 2.2 + (d - 9) / 6.2 * .8); // same pacing as site.js
+      const r = discEl.getBoundingClientRect(), hh = (heroEl && heroEl.offsetHeight) || innerHeight, span = r.height - stickyEl.offsetHeight - hh;
+      // the chapters are pinned under the hero, so the first screen of scroll is the hand-over
+      hand = c01(-r.top / hh); lift = hand * hh / ch * H;
+      const d = span > 0 ? c01((-r.top - hh) / span) * 15.2 : 0; flip = (hand + Math.min(.4, d)) / 1.4; q = d < 3 ? d / 3 : d < 8.4 ? 1 + (d - 3) / 5.4 : d < 9 ? 2 + (d - 8.4) / 3 : Math.min(2.999, 2.2 + (d - 9) / 6.2 * .8); // same pacing as site.js
     }
     let best = active;
     for (const s of stages) if (s.vis > (best ? best.vis * (best === active ? 1.2 : 1) : 0)) best = s;
@@ -244,7 +245,7 @@ async function init() {
     // between the hero and the first chapter the phone is carried from one stage to the other by the scroll itself,
     // so it holds its place on screen while the page moves behind it
     let nx = active.x, ny = active.y;
-    if (pair(active)) { nx = lerp(sHero.x, sDisc.x, hand); ny = lerp(sHero.y, sDisc.y, hand); }
+    if (pair(active)) { nx = lerp(sHero.x, sDisc.x, sm(hand)); ny = lerp(sHero.y - lift, sDisc.y, sm(hand)); } // the hero's own scroll is taken out, so the phone glides
     if (from && from !== active && !(pair(from) && pair(active))) {
       let wy = P.y + origin.y; if (Math.abs(wy - ny) > H * 1.1) { wy = ny + Math.sign(wy - ny || 1) * H * .95; V.y = 0; }
       P.x = P.x + origin.x - nx; P.y = wy - ny;
@@ -262,7 +263,7 @@ async function init() {
   // One full turn per change of screen, tied to the scroll: th counts turns (0 hero, 1 strategy, 2 content, 3 build).
   // Inside a chapter the phone only drifts a few degrees; the turn happens across the hand-over between two chapters.
   const DRIFT = .06, FLIP = .17;
-  const turnsAt = () => sm((hand - .2) / .62) + (1 - DRIFT) * (sm((q - (1 - FLIP)) / (2 * FLIP)) + sm((q - (2 - FLIP)) / (2 * FLIP))) + DRIFT * (q - .5) + .5 * DRIFT * (1 - hand);
+  const turnsAt = () => sm((flip - .05) / .92) + (1 - DRIFT) * (sm((q - (1 - FLIP)) / (2 * FLIP)) + sm((q - (2 - FLIP)) / (2 * FLIP))) + DRIFT * (q - .5) + .5 * DRIFT * (1 - hand);
   const fitOf = s => Math.min(s.h * .8 / PH, s.w * .74 / (PW * 1.3));
 
   /* ---------- pointer: drag to spin ---------- */
@@ -342,7 +343,7 @@ async function init() {
     let p = POSES.end, pb = POSES.end, pf = 0;
     if (!atEnd) { const i = Math.max(0, Math.min(2, Math.floor(TH))); p = LINE[i]; pb = LINE[i + 1]; pf = ss((TH - i - .2) / .6); }
     const m = k => lerp(p[k], pb[k], pf);
-    const s = active, fit = (pair(s) ? lerp(fitOf(sHero), fitOf(sDisc), hand) : fitOf(s)) * m('k');
+    const s = active, fit = (pair(s) ? lerp(fitOf(sHero), fitOf(sDisc), sm(hand)) : fitOf(s)) * m('k');
     let tx = 0, ty = 0, rx = m('rx') + lean + U.x, ry = m('ry') + turn * TAU + U.y, rz = m('rz');
     if (!reduced) {
       const calm = 1 - away;
@@ -361,7 +362,7 @@ async function init() {
     // build chapter: the phone comes apart early, stays apart while it swings round and its layers breathe, then closes again
     const u = c01((q - 2.2) / .8), open = ss(u / .2) * (1 + .28 * Math.sin(Math.PI * c01((u - .2) / .62))) * (1 - sm((u - .84) / .13)); EXV = sp(EX, EXV, m('ex') * (reduced ? 1 : open), 50, 14.2, dt); EX += EXV * dt; const e = Math.max(0, EX);
     GL += (m('gl') - GL) * Math.min(1, dt * 4);
-    colT.set(pf < .5 ? p.c : pb.c); col.lerp(colT, Math.min(1, dt * 5)); bodyMat.color.copy(col); bodyMat.emissive.copy(col).multiplyScalar(.28);
+    colT.set(p.c).lerp(colB.set(pb.c), pf); col.lerp(colT, Math.min(1, dt * 5)); bodyMat.color.copy(col); bodyMat.emissive.copy(col).multiplyScalar(.28);
 
     phone.position.set(P.x + origin.x, P.y + origin.y, 0); phone.rotation.set(Rt.x, Rt.y - (reduced ? 0 : TH * TAU), Rt.z); phone.scale.setScalar(S);
     screenG.position.z = e * .7; wire.position.z = FZ + .001 + e * .35; wire.material.opacity = Math.min(1, e * 1.4); wire.visible = e > .01;
