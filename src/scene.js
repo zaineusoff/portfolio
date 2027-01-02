@@ -114,7 +114,7 @@ async function init() {
   const gc = document.createElement('canvas'); gc.width = gc.height = 256;
   { const x = gc.getContext('2d'), gr = x.createRadialGradient(128, 128, 0, 128, 128, 128); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(.35, 'rgba(255,255,255,.35)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = gr; x.fillRect(0, 0, 256, 256); }
   const glow = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(gc), color: HOT, transparent: true, opacity: 0, depthWrite: false, toneMapped: false }));
-  scene.add(glow);
+  glow.visible = false; scene.add(glow); // the light behind the phone is drawn in CSS: see-through WebGL gradients turn speckled on iPhones
 
   /* ---------- hero orbit: two rings and three glass beads that carry the labels ---------- */
   const orbit = new THREE.Group(); orbit.visible = false; scene.add(orbit);
