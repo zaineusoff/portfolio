@@ -22,7 +22,7 @@
 <link rel="preload" href="assets/fonts/geist.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/urbanist.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/site.css">
-<script>document.documentElement.classList.add('js')</script>
+<script>(function(d){d.classList.add('js');try{if(localStorage.getItem('zainel-mode')==='dark'){d.dataset.mode='dark';document.querySelector('meta[name=theme-color]').content='#0A1120'}}catch(e){}})(document.documentElement)</script>
 </head>
 <body>
 <div class="loader" id="loader" aria-hidden="true"><span class="ld-brand">Zain<b>.El</b></span><span class="ld-tag">Portfolio 2027</span><div class="ld-num"><span id="ldn">0</span></div><i class="ld-bar"><b id="ldb"></b></i></div><div class="ld-veil" id="veil" aria-hidden="true"></div>
@@ -40,7 +40,7 @@
     <a href="#about">About</a>
     <a href="#experience">Experience</a>
   </nav>
-  <a class="nav-cta glass" href="#contact"><i aria-hidden="true"></i>Let’s talk</a>
+  <div class="nav-end"><button class="mode m-top glass" type="button" role="switch" aria-checked="false" aria-label="Dark mode"><svg viewBox="0 0 24 24" aria-hidden="true"><g class="rays"><path d="M12 1.8v2.4M12 19.8v2.4M1.8 12h2.4M19.8 12h2.4M4.8 4.8l1.7 1.7M17.5 17.5l1.7 1.7M19.2 4.8l-1.7 1.7M6.5 17.5l-1.7 1.7"/></g><path class="sunp" d="M12 7a5 5 0 1 0 0 10a5 5 0 1 0 0-10z"/><path class="moonp" d="M20 14.3A8.4 8.4 0 0 1 9.7 4a8.4 8.4 0 1 0 10.3 10.3z"/></svg></button><a class="nav-cta glass" href="#contact"><i aria-hidden="true"></i>Let’s talk</a></div>
 </header>
 <main id="top">
 
@@ -230,12 +230,12 @@
     </div>
     <div class="contact-stage" data-stage="end" aria-hidden="true"></div>
   </div>
-  <footer class="foot wrap"><span>© 2026 Zain.El</span><a href="#top">Back to top</a></footer>
+  <footer class="foot wrap"><span>© 2027 Zain.El</span><a href="#top">Back to top</a></footer>
 </section>
 
 </main>
 
-<nav class="tabbar glass" aria-label="Sections"><a href="#work">Work</a><a href="#films">Films</a><a href="#about">About</a><a href="#contact">Contact</a></nav>
+<div class="dock"><nav class="tabbar glass" aria-label="Sections"><a href="#work">Work</a><a href="#films">Films</a><a href="#about">About</a><a href="#contact">Contact</a></nav><button class="mode m-dock glass" type="button" role="switch" aria-checked="false" aria-label="Dark mode"><svg viewBox="0 0 24 24" aria-hidden="true"><g class="rays"><path d="M12 1.8v2.4M12 19.8v2.4M1.8 12h2.4M19.8 12h2.4M4.8 4.8l1.7 1.7M17.5 17.5l1.7 1.7M19.2 4.8l-1.7 1.7M6.5 17.5l-1.7 1.7"/></g><path class="sunp" d="M12 7a5 5 0 1 0 0 10a5 5 0 1 0 0-10z"/><path class="moonp" d="M20 14.3A8.4 8.4 0 0 1 9.7 4a8.4 8.4 0 1 0 10.3 10.3z"/></svg></button></div>
 
 <dialog id="dlg" class="" aria-labelledby="dlg-title">
   <div class="dlg-head"><div><p class="tag" id="dlg-label"></p><h3 id="dlg-title"></h3></div><button class="dlg-x" type="button" aria-label="Close">Close</button></div>

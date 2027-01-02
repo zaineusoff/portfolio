@@ -73,30 +73,34 @@ import Lenis from 'lenis';
   const words = $$('.disc-word'), chips = $$('.chip'), rail = $('.disc-rail i'), countEl = $('.disc-count'), orbs = $$('.orbs i'), plx = $$('.plx');
   const secIds = ['work', 'films', 'about', 'experience', 'contact'], secs = secIds.map(id => document.getElementById(id));
   /* the page changes colour as it scrolls: each section has its own, and the change passes through white */
-  const skin = $('.orbs'), TINTS = [['#work', 255, 241, 184], ['.caselist', 255, 255, 255], ['#films', 191, 224, 249], ['#playground', 255, 240, 179], ['#about', 217, 236, 251], ['.about .tiles', 255, 255, 255], ['#experience', 255, 244, 204], ['.xp-list li:nth-child(4)', 217, 236, 251], ['#expertise', 255, 240, 179], ['#contact', 191, 224, 249]].map(([s, ...c]) => ({ el: $(s), c }));
+  // each ground has a day and a night colour; night keeps the same rhythm: midnight, lit blue, warm bronze
+  const DAY = { base: [255, 255, 255], ch: [[191, 224, 249], [255, 240, 179], [244, 249, 254]], sun: [255, 241, 184], sunl: [255, 244, 204], sky: [191, 224, 249], mist: [217, 236, 251] };
+  const NIGHT = { base: [10, 17, 32], ch: [[17, 40, 68], [43, 35, 19], [12, 22, 40]], sun: [36, 30, 18], sunl: [30, 26, 19], sky: [17, 40, 68], mist: [14, 30, 52] };
+  let PAL = root.dataset.mode === 'dark' ? NIGHT : DAY;
+  const skin = $('.orbs'), TINTS = [['#work', 'sun'], ['.caselist', 'base'], ['#films', 'sky'], ['#playground', 'sun'], ['#about', 'mist'], ['.about .tiles', 'base'], ['#experience', 'sunl'], ['.xp-list li:nth-child(4)', 'mist'], ['#expertise', 'sun'], ['#contact', 'sky']].map(([s, c]) => ({ el: $(s), c }));
   const c01 = v => Math.min(1, Math.max(0, v)), sm = v => { v = c01(v); return v * v * (3 - 2 * v); };
-  const heroEl = $('#hero'), WHITE = [255, 255, 255], CH = [[191, 224, 249], [255, 240, 179], [244, 249, 254]];
-  const via = (a, b, e) => b.map((v, i) => e < .5 ? a[i] + (255 - a[i]) * e * 2 : 255 + (v - 255) * (e * 2 - 1));
+  const heroEl = $('#hero');
+  const via = (a, b, e) => b.map((v, i) => { const m = PAL.base[i]; return e < .5 ? a[i] + (m - a[i]) * e * 2 : m + (v - m) * (e * 2 - 1); });
   const tint = vh => {
-    let c = via(WHITE, CH[0], sm((T.h - .02) / .84));
+    const CH = PAL.ch; let c = via(PAL.base, CH[0], sm((T.h - .02) / .84));
     for (const b of [1, 2]) { const e = sm((T.q - b + .14) / .28); if (e) c = via(CH[b - 1], CH[b], e); }
     for (const t of TINTS) {
       const k = c01((vh * .92 - t.el.getBoundingClientRect().top) / (vh * .5)); if (!k) break;
-      c = via(c, t.c, sm(k));
+      c = via(c, PAL[t.c], sm(k));
     }
     return c;
   };
   /* one eased clock for everything the scroll drives: scroll sets the targets (T), this glides the page (E) towards them,
      so a hard flick or a stepped mouse wheel still reads as one continuous move */
-  const T = { h: 0, q: 0, p: 0, c: WHITE }, E = { h: 0, q: 0, p: 0, c: WHITE };
+  const T = { h: 0, q: 0, p: 0, c: PAL.base }, E = { h: 0, q: 0, p: 0, c: PAL.base };
   let near = true, running = false, first = true, prevT = 0;
   const scape = $('.scape'), layers = [...scape.children];
   const fade = (el, a) => { el.style.opacity = a.toFixed(3); el.style.visibility = a > .004 ? 'visible' : 'hidden'; };
   const draw = () => {
     skin.style.backgroundColor = `rgb(${E.c.map(v => v.toFixed(1))})`;
-    if (!near) return;
     // the aurora lifts and melts into the first chapter's blue
     fade(scape, 1 - sm((E.h - .32) / .36)); if (!reduced && E.h < .75) layers.forEach((el, i) => { el.style.translate = `0 ${(-E.h * [30, 34, 16, 12, 10][i]).toFixed(2)}vh`; });
+    if (!near) return;
     const wide = innerWidth > 900, { h, q } = E, arrive = sm((h - .44) / .48);
     heroCopy.style.opacity = (1 - sm(h / (wide ? .5 : .32))).toFixed(3);
     fade(rail.parentNode, arrive); fade(countEl, arrive);
@@ -167,6 +171,22 @@ import Lenis from 'lenis';
   addEventListener('scroll', () => { keep.classList.add('moving'); clearTimeout(rest); rest = setTimeout(() => keep.classList.remove('moving'), 220); }, { passive: true });
   addEventListener('scroll', () => { if (!queued) { queued = true; requestAnimationFrame(onScroll); } }, { passive: true });
   addEventListener('resize', () => { onScroll(); setLens(curSec); }); onScroll();
+
+  /* dark mode: the new look opens as a circle from the button that was pressed */
+  const modes = $$('.mode'), meta = $('meta[name=theme-color]');
+  const syncMode = () => { const d = root.dataset.mode === 'dark'; modes.forEach(b => b.setAttribute('aria-checked', d)); meta.content = d ? '#0A1120' : '#FFFFFF'; };
+  const setMode = dark => {
+    if (dark) root.dataset.mode = 'dark'; else delete root.dataset.mode;
+    PAL = dark ? NIGHT : DAY; syncMode(); try { localStorage.setItem('zainel-mode', dark ? 'dark' : 'light'); } catch (e) {}
+    onScroll(); Object.assign(E, T); draw(); dispatchEvent(new Event('modechange'));
+  };
+  modes.forEach(b => b.addEventListener('click', () => {
+    const dark = root.dataset.mode !== 'dark', r = b.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
+    if (reduced || !document.startViewTransition) { root.classList.add('theming'); setMode(dark); setTimeout(() => root.classList.remove('theming'), 500); return; }
+    const t = document.startViewTransition(() => setMode(dark)), far = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+    t.ready.then(() => root.animate({ clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${far}px at ${x}px ${y}px)`] }, { duration: 750, easing: 'cubic-bezier(.65,0,.2,1)', pseudoElement: '::view-transition-new(root)' })).catch(() => {});
+  }));
+  syncMode();
 
   /* bars grow once seen */
   const barsEl = $('#bars');
