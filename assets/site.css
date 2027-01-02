@@ -981,3 +981,123 @@ dialog::backdrop{background:rgba(246,250,254,.5)} /* neutral, so yellow sections
 .tabbar a{font-size:16px;padding:11px 15px}
 @media(max-width:900px){.nav-cta.glass{font-size:16px!important}}
 @media(max-width:350px){.tabbar a{padding-inline:11px}}
+
+/* ===== one continuous page: chapters are pinned under the hero and everything between them is scrubbed by the scroll ===== */
+.js .disc{margin-top:-100svh;height:calc(1620vh + 100svh);background:none;transition:none}
+.js .disc-sticky{pointer-events:none}
+.js .panel{transition:none}
+.js .panel>*,.js .panel.is-on>*{opacity:1;transform:none;transition:none}
+.js .disc .disc-word{transition:none}
+.scrolled .hero-tabs{opacity:0!important;transition:opacity .35s ease-out!important}
+.hero::before{-webkit-mask:linear-gradient(#000 40%,transparent);mask:linear-gradient(#000 40%,transparent)}
+.js .rv{transform:translateY(30px);transition:opacity .8s cubic-bezier(.23,1,.32,1),transform 1s cubic-bezier(.23,1,.32,1)}
+
+/* the tab bar tints instead of switching: gradients cannot fade, plain colours can */
+.tabbar.glass,.tabbar.glass:not(.over-photo){background:rgba(255,255,255,.36)}
+.tabbar.glass.over-photo{background:rgba(22,34,46,.36)}
+.tabbar.glass{transition:transform .6s cubic-bezier(.23,1,.32,1),opacity .4s ease-out,background-color .45s ease}
+.tabbar a{transition:color .45s ease}
+
+/* pop-ups leave the way they came */
+dialog,dialog[open]{animation:none}
+dialog{opacity:0;transform:translateY(26px) scale(.98);transition:opacity .28s ease-out,transform .38s cubic-bezier(.23,1,.32,1);transition:opacity .28s ease-out,transform .38s cubic-bezier(.23,1,.32,1),overlay .38s allow-discrete,display .38s allow-discrete}
+dialog[open]{opacity:1;transform:none}
+dialog::backdrop{opacity:0;transition:opacity .3s ease-out;transition:opacity .3s ease-out,overlay .38s allow-discrete,display .38s allow-discrete}
+dialog[open]::backdrop{opacity:1}
+@starting-style{dialog[open]{opacity:0;transform:translateY(26px) scale(.98)}dialog[open]::backdrop{opacity:0}}
+@media(max-width:900px){.js .disc{height:calc(1460vh + 100svh)}}
+@media(prefers-reduced-motion:reduce){.js .rv,dialog{transform:none}}
+.js .keep.on{pointer-events:auto}
+
+/* first screen: an aurora of baby blue and pastel yellow. Plain gradients on their own layers, no blur filter, so phones stay smooth */
+.scape{position:fixed;inset:0;height:100lvh;z-index:0;pointer-events:none;overflow:hidden}
+html:not(.js) .scape{display:none}
+.scape i{--w:110vw;--h:66svh;position:absolute;width:var(--w);height:var(--h);left:calc(var(--x) - var(--w)/2);top:calc(var(--y) - var(--h)/2);
+  background:radial-gradient(closest-side,rgb(var(--c)),rgba(var(--c),.74) 27%,rgba(var(--c),.24) 64%,rgba(var(--c),0));will-change:transform;animation:aurora var(--t) cubic-bezier(.45,0,.55,1) infinite alternate}
+.scape .p1{--c:185,222,250;z-index:3;--x:52vw;--y:108svh;--w:118vw;--h:70svh;--t:21s;--dx:-8vw;--dy:-3svh;--s:1.08}
+.scape .p2{--c:127,193,244;z-index:5;--x:6vw;--y:105svh;--w:116vw;--h:76svh;--t:17s;--dx:12vw;--dy:-5svh;--s:1.12}
+.scape .p3{--c:255,217,120;z-index:4;--x:99vw;--y:91svh;--w:94vw;--h:70svh;--t:19s;--dx:-13vw;--dy:4svh;--s:1.1}
+.scape .p4{z-index:2;--c:255,241,184;--x:38vw;--y:73svh;--w:70vw;--h:36svh;--t:14s;--dx:14vw;--dy:-4svh;--s:.92}
+.scape .p5{--c:190,225,251;--x:79vw;--y:65svh;--w:88vw;--h:50svh;--t:23s;--dx:-10vw;--dy:5svh;--s:1.14}
+@keyframes aurora{from{transform:none}to{transform:translate3d(var(--dx),var(--dy),0) scale(var(--s))}}
+.hero::before{display:none}
+@media(max-width:900px){.scape .p1{--w:150vw;--h:56svh}.scape .p2{--w:150vw;--h:62svh}.scape .p3{--w:118vw;--h:64svh;--x:104vw}.scape .p4{--w:104vw;--h:38svh;--x:36vw;--y:70svh}.scape .p5{--w:110vw;--h:40svh;--y:63svh}}
+@media(prefers-reduced-motion:reduce){.scape i{animation:none}}
+.name i{color:#4FA8EA} /* deep enough to stand on the aurora */
+
+/* ===== day / night switch ===== */
+.nav-end{display:flex;align-items:center;gap:9px}
+.mode{display:grid;place-items:center;flex:none;width:46px;height:46px;border-radius:50%;cursor:pointer;color:var(--ink);transition:transform .2s cubic-bezier(.23,1,.32,1)}
+.mode:active{transform:scale(.94)}
+.mode svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;position:relative;z-index:2}
+.mode svg>*{transform-origin:12px 12px;transition:transform .6s cubic-bezier(.34,1.4,.5,1),opacity .3s ease-out}
+/* the icon shows where the button leads: a moon by day, a sun by night */
+.mode .moonp{fill:currentColor}
+.mode :is(.rays,.sunp){opacity:0;transform:rotate(-80deg) scale(.4)}
+[data-mode=dark] .mode .moonp{opacity:0;transform:rotate(80deg) scale(.4)}
+[data-mode=dark] .mode :is(.rays,.sunp){opacity:1;transform:none}
+.dock{position:fixed;z-index:30;right:26px;bottom:26px;display:flex;align-items:center;gap:8px;pointer-events:none}
+.dock>*{pointer-events:auto}
+.dock .mode{width:52px;height:52px;transition:transform .6s cubic-bezier(.23,1,.32,1) .05s,opacity .4s ease-out .05s}
+.in-chapters .dock .mode{transform:translateY(160%) scale(.8);opacity:0;pointer-events:none;visibility:hidden;transition:transform .5s cubic-bezier(.5,0,.75,.3),opacity .3s,visibility 0s .5s}
+@media(max-width:900px){
+  .dock{right:auto;left:50%;bottom:max(12px,env(safe-area-inset-bottom));translate:-50% 0}
+  .dock .tabbar{position:relative;left:auto;bottom:auto;translate:none}
+  .tabbar a{padding:11px 13px}
+  .dock .mode{width:54px;height:54px}
+}
+@media(max-width:375px){.tabbar a{padding:11px 10px;font-size:15.5px}.dock{gap:6px}.dock .mode{width:50px;height:50px}.nav-end{gap:6px}}
+::view-transition-old(root),::view-transition-new(root){animation:none;mix-blend-mode:normal}
+::view-transition-new(root){z-index:2}
+.theming,.theming *{transition:background-color .45s ease,color .45s ease,border-color .45s ease!important}
+
+/* ===== night: midnight blue, lit baby blue, champagne gold. Composed for dark, not inverted ===== */
+:root[data-mode=dark][data-mode]{color-scheme:dark;--paper:#06080D;--ink:#EDF3FA;--hot:#9CCBF2;--mute:#95A7BB;--soft:#B6C4D3;--line:rgba(190,215,240,.17);--sky:#8CC4F2;--sky-l:#12273F;--sun:#E9C67C;--sun-l:#2B2314;scrollbar-color:#3A4D63 #06080D}
+:root[data-mode=dark][data-mode] body{background:#06080D;color:#EDF3FA}
+:root[data-mode=dark][data-mode] .disc,:root[data-mode=dark][data-mode] .disc[data-step="1"],:root[data-mode=dark][data-mode] .disc[data-step="2"]{--fg:#EDF3FA;--bg:transparent;--hot:#9CCBF2}
+:root[data-mode=dark][data-mode] .films{--soft:#B6C4D3;--mute:#95A7BB}
+:root[data-mode=dark][data-mode] .orbs{background:#06080D}
+:root[data-mode=dark][data-mode] .orbs i:nth-child(n){background:radial-gradient(closest-side,rgba(120,175,230,.07),transparent)}
+:root[data-mode=dark][data-mode] .scape .p1{--c:26,64,108}
+:root[data-mode=dark][data-mode] .scape .p2{--c:38,104,172}
+:root[data-mode=dark][data-mode] .scape .p3{--c:158,118,50}
+:root[data-mode=dark][data-mode] .scape .p4{--c:58,52,38}
+:root[data-mode=dark][data-mode] .scape .p5{--c:22,58,100}
+:root[data-mode=dark][data-mode] .hero-stage::before{background:radial-gradient(closest-side,rgba(90,160,225,.3),rgba(90,160,225,.1) 55%,transparent)}
+:root[data-mode=dark][data-mode] .contact-stage::before{background:radial-gradient(closest-side,rgba(140,196,242,.26),rgba(140,196,242,.09) 55%,transparent)}
+:root[data-mode=dark][data-mode] .glass,:root[data-mode=dark][data-mode] .nav .glass,:root[data-mode=dark][data-mode] .nav-cta.glass,:root[data-mode=dark][data-mode] .keep.glass,:root[data-mode=dark][data-mode] .reach.glass,:root[data-mode=dark][data-mode] .chip,:root[data-mode=dark][data-mode] .disc[data-step="1"] .chip,:root[data-mode=dark][data-mode] .disc[data-step="2"] .chip{color:var(--ink);background:linear-gradient(160deg,rgba(190,220,250,.15),rgba(190,220,250,.035) 42%,rgba(190,220,250,.09));box-shadow:inset 0 0 14px rgba(190,220,255,.07),inset 0 7px 12px -9px rgba(235,245,255,.55),inset 0 -7px 12px -9px rgba(0,0,0,.45),0 1px 2px rgba(0,0,0,.3),0 14px 30px rgba(0,0,0,.34)}
+:root[data-mode=dark][data-mode] .glass::before,:root[data-mode=dark][data-mode] .chip::before{background:linear-gradient(135deg,rgba(235,245,255,.85) 3%,rgba(200,225,250,.16) 28%,rgba(200,225,250,.1) 52%,rgba(200,225,250,.16) 74%,rgba(235,245,255,.6) 97%)}
+:root[data-mode=dark][data-mode] .glass::after,:root[data-mode=dark][data-mode] .nav-cta.glass::after{opacity:.1}
+:root[data-mode=dark][data-mode] .nav .glass,:root[data-mode=dark][data-mode] .tabbar.glass,:root[data-mode=dark][data-mode] .tabbar.glass:not(.over-photo),:root[data-mode=dark][data-mode] .dock .mode.glass{background:rgba(28,46,70,.5)}
+:root[data-mode=dark][data-mode] .tabbar.glass.over-photo{background:rgba(10,17,30,.46)}
+:root[data-mode=dark][data-mode] .lens{background:var(--sun);box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 3px 12px rgba(0,0,0,.35)}
+:root[data-mode=dark][data-mode] .nav-links a[aria-current],:root[data-mode=dark][data-mode] .tabbar a[aria-current],:root[data-mode=dark][data-mode] .tabbar.over-photo a[aria-current]{color:#131D2B}
+:root[data-mode=dark][data-mode] .card,:root[data-mode=dark][data-mode] .xp-list li,:root[data-mode=dark][data-mode] .tiles li{background:linear-gradient(150deg,rgba(190,220,250,.12),rgba(190,220,250,.035) 50%,rgba(190,220,250,.075));border-color:rgba(200,225,250,.15);box-shadow:inset 0 1px 0 rgba(235,245,255,.2),0 18px 40px rgba(0,0,0,.26)}
+:root[data-mode=dark][data-mode] .case:hover,:root[data-mode=dark][data-mode] .tiles li:hover,:root[data-mode=dark][data-mode] .xp-list li:hover{border-color:rgba(200,225,250,.34)}
+:root[data-mode=dark][data-mode] .card::after{background:radial-gradient(50% 70% at var(--mx) var(--my),rgba(140,196,242,.12),transparent 65%)}
+:root[data-mode=dark][data-mode] .case-main,:root[data-mode=dark][data-mode] .lab-grid{border-top-color:rgba(200,225,250,.15)}
+:root[data-mode=dark][data-mode] .btn,:root[data-mode=dark][data-mode] .btn.glass{color:#0F1B2A;background:linear-gradient(160deg,#A9D5F7,#7FB9EA);box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 12px 28px rgba(0,0,0,.35)}
+:root[data-mode=dark][data-mode] .btn:hover{color:#0F1B2A}
+:root[data-mode=dark][data-mode] input[type=range]::-webkit-slider-thumb{border-color:#0F1B2A}
+:root[data-mode=dark][data-mode] input[type=range]::-moz-range-thumb{border-color:#0F1B2A}
+:root[data-mode=dark][data-mode] .pill.glass,:root[data-mode=dark][data-mode] .case-img .pill,:root[data-mode=dark][data-mode] .film .pill,:root[data-mode=dark][data-mode] .film-play.glass{color:#fff;background:linear-gradient(160deg,rgba(14,22,36,.34),rgba(14,22,36,.5))}
+:root[data-mode=dark][data-mode] .film{border-color:rgba(200,225,250,.16);box-shadow:0 22px 50px rgba(0,0,0,.4)}
+:root[data-mode=dark][data-mode] .xp-list time,:root[data-mode=dark][data-mode] .tiles .when,:root[data-mode=dark][data-mode] .pills span{background:rgba(190,220,250,.11);color:var(--soft)}
+:root[data-mode=dark][data-mode] .xp-list .now time{background:var(--sun);color:#1B1506}
+:root[data-mode=dark][data-mode] .reach .ic,:root[data-mode=dark][data-mode] .reach li:nth-child(2) .ic{background:rgba(190,220,250,.12)}
+:root[data-mode=dark][data-mode] .hero-tabs span::before,:root[data-mode=dark][data-mode] .scroll-cue i,:root[data-mode=dark][data-mode] .ld-bar{background:rgba(200,225,250,.2)}
+:root[data-mode=dark][data-mode] .name i{color:#6DB6F0}
+:root[data-mode=dark][data-mode] .loader{background:#06080D;color:var(--ink)}
+:root[data-mode=dark][data-mode] .ld-veil{background:#17304B}
+:root[data-mode=dark][data-mode] dialog{color:var(--ink);background:rgba(12,17,27,.84);border-color:rgba(200,225,250,.18);box-shadow:0 30px 90px rgba(0,0,0,.6)}
+:root[data-mode=dark][data-mode] dialog::backdrop{background:rgba(4,8,16,.62)}
+:root[data-mode=dark][data-mode] .skip{background:var(--sun);color:#1B1506}
+@media(hover:hover){:root[data-mode=dark][data-mode] .film:hover .film-play.glass{background:var(--sun)}:root[data-mode=dark][data-mode] .film:hover .film-play.glass::before{border-left-color:#1B1506}}
+:root[data-mode=dark][data-mode] input[type=range]::-webkit-slider-runnable-track{background:rgba(200,225,250,.2)}
+:root[data-mode=dark][data-mode] input[type=range]::-moz-range-track{background:rgba(200,225,250,.2)}
+
+/* narrow phones: the longest word and the e-mail address stay whole */
+@media(max-width:385px){.contact h2{font-size:13.4vw}.reach a b{font-size:14px;letter-spacing:-.01em}}
+@media(max-width:345px){.nav .brand.glass{padding:0 13px}.nav .nav-cta.glass{padding-inline:13px!important}.tabbar a{padding:11px 8px;font-size:15px}.socials a{padding:13px 8px;font-size:12.5px}.reach a b{font-size:13px}}
+:root[data-mode=dark][data-mode] .reach :is(small,em){color:var(--soft)}
+@media(min-width:901px){.foot{padding-right:max(110px,var(--pad))}} /* clear of the day and night button */

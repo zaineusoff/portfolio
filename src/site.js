@@ -39,6 +39,7 @@ import Lenis from 'lenis';
     const a = e.target.closest('a[href^="#"]'); if (!a) return;
     const el = document.querySelector(a.getAttribute('href')); if (!el) return;
     e.preventDefault();
+    if (a.hash === '#disciplines') { const y = heroEl.offsetHeight * 1.06; return lenis ? lenis.scrollTo(y, { duration: 1.8 }) : scrollTo({ top: y, behavior: reduced ? 'auto' : 'smooth' }); }
     if (lenis) lenis.scrollTo(el, { offset: a.hash === '#top' ? 0 : -30, duration: 1.4 });
     else el.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth' });
   });
@@ -69,19 +70,60 @@ import Lenis from 'lenis';
 
   /* scroll-driven bits */
   const disc = $('#disciplines'), sticky = $('.disc-sticky'), panels = $$('.panel'), counts = $$('.disc-count li'), nav = $('#nav');
-  const words = $$('.disc-word'), chips = $$('.chip'), rail = $('.disc-rail i'), orbs = $$('.orbs i'), plx = $$('.plx');
+  const words = $$('.disc-word'), chips = $$('.chip'), rail = $('.disc-rail i'), countEl = $('.disc-count'), orbs = $$('.orbs i'), plx = $$('.plx');
   const secIds = ['work', 'films', 'about', 'experience', 'contact'], secs = secIds.map(id => document.getElementById(id));
   /* the page changes colour as it scrolls: each section has its own, and the change passes through white */
-  const skin = $('.orbs'), TINTS = [['#work', 255, 241, 184], ['.caselist', 255, 255, 255], ['#films', 191, 224, 249], ['#playground', 255, 240, 179], ['#about', 217, 236, 251], ['.about .tiles', 255, 255, 255], ['#experience', 255, 244, 204], ['.xp-list li:nth-child(4)', 217, 236, 251], ['#expertise', 255, 240, 179], ['#contact', 191, 224, 249]].map(([s, ...c]) => ({ el: $(s), c }));
-  let skinNow = '';
+  // each ground has a day and a night colour; night keeps the same rhythm: black, deep blue, dark bronze
+  const DAY = { base: [255, 255, 255], ch: [[191, 224, 249], [255, 240, 179], [244, 249, 254]], sun: [255, 241, 184], sunl: [255, 244, 204], sky: [191, 224, 249], mist: [217, 236, 251] };
+  const NIGHT = { base: [6, 8, 13], ch: [[13, 32, 56], [36, 28, 14], [8, 12, 21]], sun: [29, 23, 13], sunl: [22, 18, 12], sky: [13, 32, 56], mist: [10, 22, 39] };
+  let PAL = root.dataset.mode === 'dark' ? NIGHT : DAY;
+  const skin = $('.orbs'), TINTS = [['#work', 'sun'], ['.caselist', 'base'], ['#films', 'sky'], ['#playground', 'sun'], ['#about', 'mist'], ['.about .tiles', 'base'], ['#experience', 'sunl'], ['.xp-list li:nth-child(4)', 'mist'], ['#expertise', 'sun'], ['#contact', 'sky']].map(([s, c]) => ({ el: $(s), c }));
+  const c01 = v => Math.min(1, Math.max(0, v)), sm = v => { v = c01(v); return v * v * (3 - 2 * v); };
+  const heroEl = $('#hero');
+  const via = (a, b, e) => b.map((v, i) => { const m = PAL.base[i]; return e < .5 ? a[i] + (m - a[i]) * e * 2 : m + (v - m) * (e * 2 - 1); });
   const tint = vh => {
-    let c = [255, 255, 255];
+    const CH = PAL.ch; let c = via(PAL.base, CH[0], sm((T.h - .02) / .84));
+    for (const b of [1, 2]) { const e = sm((T.q - b + .14) / .28); if (e) c = via(CH[b - 1], CH[b], e); }
     for (const t of TINTS) {
-      const k = Math.min(1, Math.max(0, (vh * .92 - t.el.getBoundingClientRect().top) / (vh * .5))); if (!k) break;
-      const e = k * k * (3 - 2 * k), from = c; c = t.c.map((v, i) => e < .5 ? from[i] + (255 - from[i]) * e * 2 : 255 + (v - 255) * (e * 2 - 1));
+      const k = c01((vh * .92 - t.el.getBoundingClientRect().top) / (vh * .5)); if (!k) break;
+      c = via(c, PAL[t.c], sm(k));
     }
-    const s = `rgb(${c.map(Math.round)})`; if (s !== skinNow) skin.style.backgroundColor = skinNow = s;
+    return c;
   };
+  /* one eased clock for everything the scroll drives: scroll sets the targets (T), this glides the page (E) towards them,
+     so a hard flick or a stepped mouse wheel still reads as one continuous move */
+  const T = { h: 0, q: 0, p: 0, c: PAL.base }, E = { h: 0, q: 0, p: 0, c: PAL.base };
+  let near = true, running = false, first = true, prevT = 0;
+  const scape = $('.scape'), layers = [...scape.children];
+  const fade = (el, a) => { el.style.opacity = a.toFixed(3); el.style.visibility = a > .004 ? 'visible' : 'hidden'; };
+  const draw = () => {
+    skin.style.backgroundColor = `rgb(${E.c.map(v => v.toFixed(1))})`;
+    // the aurora lifts and melts into the first chapter's blue
+    fade(scape, 1 - sm((E.h - .32) / .36)); if (!reduced && E.h < .75) layers.forEach((el, i) => { el.style.translate = `0 ${(-E.h * [30, 34, 16, 12, 10][i]).toFixed(2)}vh`; });
+    if (!near) return;
+    const wide = innerWidth > 900, { h, q } = E, arrive = sm((h - .44) / .48);
+    heroCopy.style.opacity = (1 - sm(h / (wide ? .5 : .32))).toFixed(3);
+    fade(rail.parentNode, arrive); fade(countEl, arrive);
+    panels.forEach((el, i) => {
+      const a = i ? sm((q - i - .03) / .12) : arrive, b = i < 2 ? sm((q - i - .83) / .12) : 0;
+      fade(el, a * (1 - b)); if (!reduced) el.style.translate = `0 ${((1 - a) * 38 - b * 38).toFixed(1)}px`;
+    });
+    words.forEach((w, i) => {
+      const s = +w.dataset.s, a = s ? sm((q - s + .04) / .16) : sm((h - .3) / .65), b = s < 2 ? sm((q - s - .84) / .14) : 0;
+      fade(w, a * (1 - b)); if (a * (1 - b) > .004) w.style.transform = `translate3d(${(i % 2 ? -46 + (E.p + h * .05) * 46 : -(E.p + h * .05) * 46).toFixed(2)}%,0,0)`;
+    });
+    rail.style.transform = `scaleX(${E.p.toFixed(4)})`;
+    if (!reduced) chips.forEach(c => { if (Math.abs(+c.dataset.s + .5 - q) < .8) c.style.translate = `0 ${((+c.dataset.s + .5 - q) * (wide ? 140 : 64) * (+c.dataset.d || 1)).toFixed(1)}px`; });
+  };
+  const glide = now => {
+    const k = first || reduced ? 1 : 1 - Math.exp(-Math.min(.05, (now - prevT) / 1000) * 8); prevT = now; first = false;
+    let rest = 0; const go = (a, b) => { const n = a + (b - a) * k; rest = Math.max(rest, Math.abs(b - n)); return n; };
+    E.h = go(E.h, T.h); E.q = go(E.q, T.q); E.p = go(E.p, T.p); const r = rest; rest = 0;
+    E.c = E.c.map((v, i) => go(v, T.c[i])); running = r > .0004 || rest > .3;
+    if (!running) { E.h = T.h; E.q = T.q; E.p = T.p; E.c = T.c; }
+    draw(); if (running) requestAnimationFrame(glide);
+  };
+  const wake = () => { if (!running) { running = true; prevT = performance.now(); requestAnimationFrame(glide); } };
   const heroCopy = $('.hero-copy');
   const tabbar = $('.tabbar'), photos = $$('.film, .case-img, .about-photo');
   const keep = $('.keep'); let rest = 0;
@@ -97,28 +139,23 @@ import Lenis from 'lenis';
     const y = scrollY, vh = innerHeight;
     if (Math.abs(y - lastY) > 6) { nav.classList.toggle('away', y > lastY && y > vh * .6); lastY = y; }
     root.classList.toggle('scrolled', y > 40);
-    // measured against the pinned panel (100svh), not innerHeight, which changes while the iOS toolbar slides
-    const r = disc.getBoundingClientRect(), span = r.height - (sticky ? sticky.offsetHeight : vh);
-    const p = span > 0 ? Math.min(.999, Math.max(0, -r.top / span)) : 0;
+    // the chapters lie pinned under the hero from the very top, so nothing slides in with an edge: the hero lifts away and
+    // the first chapter fades in where it will stay. Measured against the pinned panel (100svh), not innerHeight, which moves with the iOS toolbar
+    const r = disc.getBoundingClientRect(), hh = heroEl.offsetHeight, span = r.height - sticky.offsetHeight - hh;
+    const p = Math.min(.999, c01((-r.top - hh) / span));
     // pacing, in screens of scroll: strategy 3, content 5.4, then build 6.8, most of it with the phone open.
     // scene.js uses the same numbers, so change both together.
     const d = p * 15.2, cq = d < 3 ? d / 3 : d < 8.4 ? 1 + (d - 3) / 5.4 : d < 9 ? 2 + (d - 8.4) / 3 : Math.min(2.999, 2.2 + (d - 9) / 6.2 * .8);
+    T.h = c01(-r.top / hh); T.q = cq; T.p = p; near = r.bottom > -vh;
     root.classList.toggle('in-chapters', r.bottom > vh * 1.02); // from the top of the page until the last chapter lets go
-    const keepOn = r.top < vh * .05 && r.bottom > vh * 1.02; keep.classList.toggle('on', keepOn); keep.inert = !keepOn;
-    if (!fine && !reduced) heroCopy.style.opacity = Math.max(0, 1 - y / (vh * .28)).toFixed(3); // the phone travels over this text, so it clears the way first
-    setStep(Math.floor(cq)); window.__lp = cq - Math.floor(cq);
+    const keepOn = T.h > .97 && r.bottom > vh * 1.02; keep.classList.toggle('on', keepOn); keep.inert = !keepOn;
+    setStep(Math.floor(cq)); window.__lp = cq - Math.floor(cq); panels[0].inert = step !== 0 || T.h < .6;
     chips.forEach(c => c.classList.toggle('on', +c.dataset.s === step && (reduced || (window.__lp > +c.dataset.at && window.__lp < .94))));
-    if (r.bottom > 0 && r.top < vh) {
-      // only the chapter on screen is moved; the other two are hidden and cost nothing
-      words.forEach((w, i) => { if (+w.dataset.s === step) w.style.transform = `translate3d(${(i % 2 ? -46 + p * 46 : -p * 46).toFixed(2)}%,0,0)`; });
-      if (rail) rail.style.transform = `scaleX(${p.toFixed(3)})`;
-      if (!reduced) chips.forEach(c => { if (+c.dataset.s === step) c.style.translate = `0 ${((.5 - window.__lp) * (innerWidth > 900 ? 140 : 64) * (+c.dataset.d || 1)).toFixed(1)}px`; });
-    }
     if (!reduced) {
       orbs.forEach((o, i) => o.style.transform = `translate3d(0,${(-y * [.12, .2, .07][i]).toFixed(1)}px,0)`);
       plx.forEach(el => { const b = el.getBoundingClientRect(); if (b.bottom < -80 || b.top > vh + 80) return; el.firstElementChild.style.translate = `0 ${(((b.top + b.height / 2) - vh / 2) * -.07).toFixed(1)}px`; });
     }
-    tint(vh);
+    T.c = tint(vh); wake();
     // like iPhone glass, the tab bar flips to light text while it is over a photo or film
     if (tabbar && !root.classList.contains('in-chapters')) { const m = vh - 44; tabbar.classList.toggle('over-photo', photos.some(el => { const b = el.getBoundingClientRect(); return b.top < m && b.bottom > m && b.right > innerWidth * .3 && b.left < innerWidth * .7; })); }
     let cur = null; secs.forEach((s, i) => { if (s && s.getBoundingClientRect().top < vh * .45) cur = secIds[i]; });
@@ -126,14 +163,30 @@ import Lenis from 'lenis';
   };
   /* "keep scrolling" also works as a button: it moves on to the next chapter, then to the work */
   $('.keep').addEventListener('click', () => {
-    const span = disc.offsetHeight - sticky.offsetHeight, top = disc.getBoundingClientRect().top + scrollY;
-    const y = step < 2 ? top + span * [3.9, 9.6][step] / 15.2 : top + disc.offsetHeight - 30;
+    const hh = heroEl.offsetHeight, span = disc.offsetHeight - sticky.offsetHeight - hh, top = disc.getBoundingClientRect().top + scrollY + hh;
+    const y = step < 2 ? top + span * [3.9, 9.6][step] / 15.2 : top - hh + disc.offsetHeight - 30;
     lenis ? lenis.scrollTo(y, { duration: 2 }) : scrollTo({ top: y, behavior: reduced ? 'auto' : 'smooth' });
   });
   // it steps back while the page is moving and comes forward again once the visitor pauses
   addEventListener('scroll', () => { keep.classList.add('moving'); clearTimeout(rest); rest = setTimeout(() => keep.classList.remove('moving'), 220); }, { passive: true });
   addEventListener('scroll', () => { if (!queued) { queued = true; requestAnimationFrame(onScroll); } }, { passive: true });
   addEventListener('resize', () => { onScroll(); setLens(curSec); }); onScroll();
+
+  /* dark mode: the new look opens as a circle from the button that was pressed */
+  const modes = $$('.mode'), meta = $('meta[name=theme-color]');
+  const syncMode = () => { const d = root.dataset.mode === 'dark'; modes.forEach(b => b.setAttribute('aria-checked', d)); meta.content = d ? '#06080D' : '#FFFFFF'; };
+  const setMode = dark => {
+    if (dark) root.dataset.mode = 'dark'; else delete root.dataset.mode;
+    PAL = dark ? NIGHT : DAY; syncMode(); try { localStorage.setItem('zainel-mode', dark ? 'dark' : 'light'); } catch (e) {}
+    onScroll(); Object.assign(E, T); draw(); dispatchEvent(new Event('modechange'));
+  };
+  modes.forEach(b => b.addEventListener('click', () => {
+    const dark = root.dataset.mode !== 'dark', r = b.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
+    if (reduced || !document.startViewTransition) { root.classList.add('theming'); setMode(dark); setTimeout(() => root.classList.remove('theming'), 500); return; }
+    const t = document.startViewTransition(() => setMode(dark)), far = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+    t.ready.then(() => root.animate({ clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${far}px at ${x}px ${y}px)`] }, { duration: 750, easing: 'cubic-bezier(.65,0,.2,1)', pseudoElement: '::view-transition-new(root)' })).catch(() => {});
+  }));
+  syncMode();
 
   /* bars grow once seen */
   const barsEl = $('#bars');
@@ -194,7 +247,7 @@ import Lenis from 'lenis';
   });
   $('.dlg-x').addEventListener('click', () => dlg.close());
   dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
-  dlg.addEventListener('close', () => { body.replaceChildren(); lock(false); opener && opener.focus({ preventScroll: true }); });
+  dlg.addEventListener('close', () => { const v = $('video', body); if (v) v.pause(); setTimeout(() => { if (!dlg.open) body.replaceChildren(); }, 420); lock(false); opener && opener.focus({ preventScroll: true }); });
 
   /* playground */
   const int = new Intl.NumberFormat('en-MY', { maximumFractionDigits: 0 }), rm = n => 'RM' + int.format(n);
