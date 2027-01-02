@@ -1008,3 +1008,21 @@ dialog[open]::backdrop{opacity:1}
 @media(max-width:900px){.js .disc{height:calc(1460vh + 100svh)}}
 @media(prefers-reduced-motion:reduce){.js .rv,dialog{transform:none}}
 .js .keep.on{pointer-events:auto}
+
+/* first screen: a pastel sun behind three hills, filling the lower half */
+.scape{position:fixed;inset:0;height:100lvh;z-index:0;pointer-events:none;overflow:hidden}
+html:not(.js) .scape{display:none}
+.scape .sun{position:absolute;left:31%;top:54svh;width:min(30vw,50svh);aspect-ratio:1;border-radius:50%;background:linear-gradient(#FFE58F,#FFF3C8)}
+.hill{position:absolute;left:-14vw;width:128vw;height:100svh}
+.hill.h1{top:62svh;fill:#E6F3FD}.hill.h2{top:71svh;fill:#D3E9FB}.hill.h3{top:81svh;fill:#BFE0F9}
+.hill path{animation:roll 19s cubic-bezier(.45,0,.55,1) infinite alternate}
+.hill.h2 path{animation-duration:25s;animation-direction:alternate-reverse}.hill.h3 path{animation-duration:15s}
+@keyframes roll{from{transform:translateX(-90px)}to{transform:translateX(90px)}}
+.hero::before{display:none}
+@media(max-width:900px){
+  .scape .sun{left:56%;top:50svh;width:62vw}
+  .hill{left:-60vw;width:220vw}
+  .hill.h1{top:59svh}.hill.h2{top:71svh}.hill.h3{top:84svh}
+}
+@media(prefers-reduced-motion:reduce){.hill path{animation:none}}
+.name i{color:#4FA8EA} /* deep enough to stand on the hills */
