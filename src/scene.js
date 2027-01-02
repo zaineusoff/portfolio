@@ -220,7 +220,7 @@ async function init() {
     if (discEl && stickyEl) {
       const r = discEl.getBoundingClientRect(), span = r.height - stickyEl.offsetHeight;
       hand = c01(1 - r.top / ((heroEl && heroEl.offsetHeight) || innerHeight));
-      q = span > 0 ? Math.min(.999, Math.max(0, -r.top / span)) * 3 : 0;
+      const d = span > 0 ? c01(-r.top / span) * 12.8 : 0; q = d < 6.6 ? d / 3 : Math.min(2.999, 2.2 + (d - 6.6) / 6.2 * .8); // same pacing as site.js
     }
     let best = active;
     for (const s of stages) if (s.vis > (best ? best.vis * (best === active ? 1.2 : 1) : 0)) best = s;
@@ -336,12 +336,14 @@ async function init() {
       rx += Math.sin(near * TAU) * .07; rz -= Math.sin(near * TAU) * .04;
       if (!atEnd) { const idle = 1 - ss(hand / .3); ry += Math.sin(t * .5) * .26 * idle; rx += Math.sin(t * .37) * .05 * idle; }
     }
+    if (!atEnd && !reduced) { const w = c01((q - 2.2) / .8); ry += 1.3 * sm((w - .24) / .46) - .5 * sm((w - .78) / .2); rx += .16 * sm((w - .24) / .5); }
     if (!coarse && ptr.in && !reduced && !drag) { ry += ptr.x * .22; rx -= ptr.y * .14; tx += ptr.x * .08; }
     V.x = sp(P.x, V.x, tx, 70, 16.7, dt); V.y = sp(P.y, V.y, ty, 70, 16.7, dt); P.x += V.x * dt; P.y += V.y * dt;
     RV.x = sp(Rt.x, RV.x, rx, 60, 15.5, dt); RV.y = sp(Rt.y, RV.y, ry, 24, 7.6, dt); RV.z = sp(Rt.z, RV.z, rz, 60, 15.5, dt);
     Rt.x += RV.x * dt; Rt.y += RV.y * dt; Rt.z += RV.z * dt;
     SV = sp(S, SV, fit * (hover || drag ? 1.03 : 1) * (1 - away * .1), 80, 17.9, dt); S += SV * dt;
-    const open = ss((q - 2.2) / .45); EXV = sp(EX, EXV, m('ex') * (reduced ? 1 : open), 50, 14.2, dt); EX += EXV * dt; const e = Math.max(0, EX);
+    // build chapter: the phone comes apart early, stays apart while it swings round and its layers breathe, then closes again
+    const u = c01((q - 2.2) / .8), open = ss(u / .2) * (1 + .28 * Math.sin(Math.PI * c01((u - .2) / .62))) * (1 - sm((u - .84) / .13)); EXV = sp(EX, EXV, m('ex') * (reduced ? 1 : open), 50, 14.2, dt); EX += EXV * dt; const e = Math.max(0, EX);
     GL += (m('gl') - GL) * Math.min(1, dt * 4);
     colT.set(pf < .5 ? p.c : pb.c); col.lerp(colT, Math.min(1, dt * 5)); bodyMat.color.copy(col); bodyMat.emissive.copy(col).multiplyScalar(.28);
 

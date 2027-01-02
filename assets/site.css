@@ -2,7 +2,7 @@
 @font-face{font-family:"JB Mono";src:url(fonts/jbmono.woff2) format("woff2");font-weight:100 800;font-display:swap}
 
 :root{
-  --paper:#FFFFFF;--ink:#1E2D3D;--hot:#2D6DA3;--mute:#5B6F83;--soft:#41566B;--line:rgba(30,45,61,.14);
+  --paper:#FFFFFF;--ink:#1E2D3D;--hot:#235A89;--mute:#4A5D70;--soft:#41566B;--line:rgba(30,45,61,.14);
   --sky:#A8D3F5;--sky-l:#D9ECFB;--sun:#FFE694;--sun-l:#FFF4CC;
   --pad:clamp(18px,4vw,56px);
   --sans:"Archivo",system-ui,-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;
@@ -365,7 +365,7 @@ input[type=range]::-webkit-slider-thumb{width:26px;height:26px;border-radius:50%
 input[type=range]::-moz-range-thumb{border-radius:50%}
 
 /* films: dark like the rest */
-.films{background:transparent;color:var(--ink);--soft:#41566B;--mute:#5B6F83;z-index:auto;margin-top:0}
+.films{background:transparent;color:var(--ink);--soft:#41566B;--mute:#4A5D70;z-index:auto;margin-top:0}
 .films .kicker,.films .tag,.f-n{color:var(--mute)}
 .reel-copy p:not(.tag){color:var(--soft)}
 .film-list{border-top-color:var(--line)}.film-list li{border-bottom-color:var(--line)}
@@ -667,10 +667,10 @@ html.loading{overflow:hidden}
 @media(max-width:900px){.about-copy>p.big{font-size:17px;line-height:1.5}.about-copy>p{font-size:15px}.about-copy{margin-top:4px}}
 
 /* chapters: longer, and more happens as you scroll each one */
-.js .disc{height:1000vh}
+.js .disc{height:1380vh}
 .chip.on{transition-delay:0s}
 .chip{transition:opacity .6s,scale .9s cubic-bezier(.3,1.4,.4,1)}
-@media(max-width:900px){.js .disc{height:900vh}}
+@media(max-width:900px){.js .disc{height:1240vh}}
 
 /* ===== hero v2: floating glass capsules, orbiting labels, calmer name ===== */
 .nav,.nav.glass{position:fixed;inset:14px 0 auto 0;translate:none;width:auto;max-width:1680px;margin-inline:auto;padding:0 var(--pad);display:flex;align-items:center;justify-content:space-between;gap:12px;background:none;border:0;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;border-radius:0;pointer-events:none}
@@ -801,10 +801,9 @@ html{scroll-behavior:auto}
 
 /* ===== pastel theme: white, baby blue, pastel yellow. Ink is a soft navy so small text stays readable ===== */
 ::selection{background:var(--sun);color:var(--ink)}
-.orbs i:nth-child(1){background:radial-gradient(closest-side,rgba(168,211,245,.42),transparent)}
-.orbs i:nth-child(2){background:radial-gradient(closest-side,rgba(255,230,148,.38),transparent)}
-.orbs i:nth-child(3){background:radial-gradient(closest-side,rgba(168,211,245,.26),transparent)}
-.kicker::before{background:var(--sky)}
+.orbs{background:#fff}
+.orbs i:nth-child(n){background:radial-gradient(closest-side,rgba(255,255,255,.75),transparent)}
+.kicker::before{background:var(--ink)}
 .disc .kicker::before{background:var(--ink)}
 .name i{color:var(--sky)}
 
@@ -815,7 +814,7 @@ html{scroll-behavior:auto}
 .nav-cta.glass::after{background:radial-gradient(60% 90% at var(--mx) var(--my),rgba(255,255,255,.7),transparent 60%)}
 .nav-cta i{background:var(--sky);box-shadow:0 0 0 4px rgba(168,211,245,.4)}
 .nav-cta:hover,.socials a:hover{border-color:#fff}
-.lens{background:var(--sky-l);box-shadow:inset 0 1px 0 #fff,0 3px 10px rgba(74,126,172,.18)}
+.lens{background:var(--sun);box-shadow:inset 0 1px 0 #fff,0 3px 10px rgba(74,126,172,.18)}
 
 .card,.xp-list li,.tiles li{background:linear-gradient(145deg,rgba(255,255,255,.95),rgba(255,255,255,.72));border:1px solid rgba(74,126,172,.17);box-shadow:inset 0 1.5px 0 #fff,0 16px 42px rgba(74,126,172,.1)}
 .case-main,.lab-grid{border-top:1px solid rgba(74,126,172,.17)}

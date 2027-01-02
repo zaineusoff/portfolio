@@ -71,6 +71,17 @@ import Lenis from 'lenis';
   const disc = $('#disciplines'), sticky = $('.disc-sticky'), panels = $$('.panel'), counts = $$('.disc-count li'), nav = $('#nav');
   const words = $$('.disc-word'), chips = $$('.chip'), rail = $('.disc-rail i'), orbs = $$('.orbs i'), plx = $$('.plx');
   const secIds = ['work', 'films', 'about', 'experience', 'contact'], secs = secIds.map(id => document.getElementById(id));
+  /* the page changes colour as it scrolls: each section has its own, and the change passes through white */
+  const skin = $('.orbs'), TINTS = [['#work', 255, 241, 184], ['.caselist', 255, 255, 255], ['#films', 191, 224, 249], ['#playground', 255, 240, 179], ['#about', 217, 236, 251], ['.about .tiles', 255, 255, 255], ['#experience', 255, 244, 204], ['.xp-list li:nth-child(4)', 217, 236, 251], ['#expertise', 255, 240, 179], ['#contact', 191, 224, 249]].map(([s, ...c]) => ({ el: $(s), c }));
+  let skinNow = '';
+  const tint = vh => {
+    let c = [255, 255, 255];
+    for (const t of TINTS) {
+      const k = Math.min(1, Math.max(0, (vh * .92 - t.el.getBoundingClientRect().top) / (vh * .5))); if (!k) break;
+      const e = k * k * (3 - 2 * k), from = c; c = t.c.map((v, i) => e < .5 ? from[i] + (255 - from[i]) * e * 2 : 255 + (v - 255) * (e * 2 - 1));
+    }
+    const s = `rgb(${c.map(Math.round)})`; if (s !== skinNow) skin.style.backgroundColor = skinNow = s;
+  };
   let step = -1, queued = false, lastY = scrollY, curSec = null;
   const setStep = n => {
     if (n === step) return; step = n; root.dataset.step = n; disc.dataset.step = n;
@@ -86,11 +97,14 @@ import Lenis from 'lenis';
     // measured against the pinned panel (100svh), not innerHeight, which changes while the iOS toolbar slides
     const r = disc.getBoundingClientRect(), span = r.height - (sticky ? sticky.offsetHeight : vh);
     const p = span > 0 ? Math.min(.999, Math.max(0, -r.top / span)) : 0;
-    setStep(Math.floor(p * 3)); window.__lp = p * 3 - Math.floor(p * 3);
+    // the page scrolls 3.0 screens per chapter until the phone is about to open (2.2), then slows right down:
+    // the last .8 gets 6.2 screens, so the opened phone can't be skipped by a fast flick. Shared with the 3D scene.
+    const d = p * 12.8, cq = window.__cq = d < 6.6 ? d / 3 : Math.min(2.999, 2.2 + (d - 6.6) / 6.2 * .8);
+    setStep(Math.floor(cq)); window.__lp = cq - Math.floor(cq);
     chips.forEach(c => c.classList.toggle('on', +c.dataset.s === step && (reduced || (window.__lp > +c.dataset.at && window.__lp < .94))));
     if (r.bottom > 0 && r.top < vh) {
       // only the chapter on screen is moved; the other two are hidden and cost nothing
-      words.forEach((w, i) => { if (+w.dataset.s === step) w.style.transform = `translate3d(${(i % 2 ? -46 + p * 40 : -p * 40).toFixed(2)}%,0,0)`; });
+      words.forEach((w, i) => { if (+w.dataset.s === step) w.style.transform = `translate3d(${(i % 2 ? -46 + p * 46 : -p * 46).toFixed(2)}%,0,0)`; });
       if (rail) rail.style.transform = `scaleX(${p.toFixed(3)})`;
       if (!reduced) chips.forEach(c => { if (+c.dataset.s === step) c.style.translate = `0 ${((.5 - window.__lp) * 140 * (+c.dataset.d || 1)).toFixed(1)}px`; });
     }
@@ -98,6 +112,7 @@ import Lenis from 'lenis';
       orbs.forEach((o, i) => o.style.transform = `translate3d(0,${(-y * [.12, .2, .07][i]).toFixed(1)}px,0)`);
       plx.forEach(el => { const b = el.getBoundingClientRect(); if (b.bottom < -80 || b.top > vh + 80) return; el.firstElementChild.style.translate = `0 ${(((b.top + b.height / 2) - vh / 2) * -.07).toFixed(1)}px`; });
     }
+    tint(vh);
     let cur = null; secs.forEach((s, i) => { if (s && s.getBoundingClientRect().top < vh * .45) cur = secIds[i]; });
     if (cur !== curSec) { curSec = cur; setLens(cur); }
   };
