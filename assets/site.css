@@ -1009,20 +1009,18 @@ dialog[open]::backdrop{opacity:1}
 @media(prefers-reduced-motion:reduce){.js .rv,dialog{transform:none}}
 .js .keep.on{pointer-events:auto}
 
-/* first screen: a pastel sun behind three hills, filling the lower half */
+/* first screen: an aurora of baby blue and pastel yellow. Plain gradients on their own layers, no blur filter, so phones stay smooth */
 .scape{position:fixed;inset:0;height:100lvh;z-index:0;pointer-events:none;overflow:hidden}
 html:not(.js) .scape{display:none}
-.scape .sun{position:absolute;left:31%;top:54svh;width:min(30vw,50svh);aspect-ratio:1;border-radius:50%;background:linear-gradient(#FFE58F,#FFF3C8)}
-.hill{position:absolute;left:-14vw;width:128vw;height:100svh}
-.hill.h1{top:62svh;fill:#E6F3FD}.hill.h2{top:71svh;fill:#D3E9FB}.hill.h3{top:81svh;fill:#BFE0F9}
-.hill path{animation:roll 19s cubic-bezier(.45,0,.55,1) infinite alternate}
-.hill.h2 path{animation-duration:25s;animation-direction:alternate-reverse}.hill.h3 path{animation-duration:15s}
-@keyframes roll{from{transform:translateX(-90px)}to{transform:translateX(90px)}}
+.scape i{--w:110vw;--h:66svh;position:absolute;width:var(--w);height:var(--h);left:calc(var(--x) - var(--w)/2);top:calc(var(--y) - var(--h)/2);
+  background:radial-gradient(closest-side,rgb(var(--c)),rgba(var(--c),.74) 27%,rgba(var(--c),.24) 64%,rgba(var(--c),0));will-change:transform;animation:aurora var(--t) cubic-bezier(.45,0,.55,1) infinite alternate}
+.scape .p1{--c:185,222,250;z-index:3;--x:52vw;--y:108svh;--w:118vw;--h:70svh;--t:21s;--dx:-8vw;--dy:-3svh;--s:1.08}
+.scape .p2{--c:127,193,244;z-index:5;--x:6vw;--y:105svh;--w:116vw;--h:76svh;--t:17s;--dx:12vw;--dy:-5svh;--s:1.12}
+.scape .p3{--c:255,217,120;z-index:4;--x:99vw;--y:91svh;--w:94vw;--h:70svh;--t:19s;--dx:-13vw;--dy:4svh;--s:1.1}
+.scape .p4{z-index:2;--c:255,241,184;--x:38vw;--y:73svh;--w:70vw;--h:36svh;--t:14s;--dx:14vw;--dy:-4svh;--s:.92}
+.scape .p5{--c:190,225,251;--x:79vw;--y:65svh;--w:88vw;--h:50svh;--t:23s;--dx:-10vw;--dy:5svh;--s:1.14}
+@keyframes aurora{from{transform:none}to{transform:translate3d(var(--dx),var(--dy),0) scale(var(--s))}}
 .hero::before{display:none}
-@media(max-width:900px){
-  .scape .sun{left:56%;top:50svh;width:62vw}
-  .hill{left:-60vw;width:220vw}
-  .hill.h1{top:59svh}.hill.h2{top:71svh}.hill.h3{top:84svh}
-}
-@media(prefers-reduced-motion:reduce){.hill path{animation:none}}
-.name i{color:#4FA8EA} /* deep enough to stand on the hills */
+@media(max-width:900px){.scape .p1{--w:150vw;--h:56svh}.scape .p2{--w:150vw;--h:62svh}.scape .p3{--w:118vw;--h:64svh;--x:104vw}.scape .p4{--w:104vw;--h:38svh;--x:36vw;--y:70svh}.scape .p5{--w:110vw;--h:40svh;--y:63svh}}
+@media(prefers-reduced-motion:reduce){.scape i{animation:none}}
+.name i{color:#4FA8EA} /* deep enough to stand on the aurora */

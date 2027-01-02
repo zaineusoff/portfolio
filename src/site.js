@@ -95,8 +95,8 @@ import Lenis from 'lenis';
   const draw = () => {
     skin.style.backgroundColor = `rgb(${E.c.map(v => v.toFixed(1))})`;
     if (!near) return;
-    // the hills rise and melt into the first chapter's blue
-    fade(scape, 1 - sm((E.h - .32) / .36)); if (!reduced && E.h < .75) layers.forEach((el, i) => { el.style.translate = `0 ${(-E.h * [14, 16, 26, 38][i]).toFixed(2)}vh`; });
+    // the aurora lifts and melts into the first chapter's blue
+    fade(scape, 1 - sm((E.h - .32) / .36)); if (!reduced && E.h < .75) layers.forEach((el, i) => { el.style.translate = `0 ${(-E.h * [30, 34, 16, 12, 10][i]).toFixed(2)}vh`; });
     const wide = innerWidth > 900, { h, q } = E, arrive = sm((h - .44) / .48);
     heroCopy.style.opacity = (1 - sm(h / (wide ? .5 : .32))).toFixed(3);
     fade(rail.parentNode, arrive); fade(countEl, arrive);
