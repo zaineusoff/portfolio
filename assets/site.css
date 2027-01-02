@@ -972,3 +972,12 @@ dialog{background:rgba(255,255,255,.72);-webkit-backdrop-filter:blur(26px) satur
 .tabbar.glass,.nav .glass{-webkit-backdrop-filter:blur(11px) saturate(125%);backdrop-filter:blur(11px) saturate(125%)}
 .tabbar.glass:not(.over-photo),.nav .glass{background:linear-gradient(160deg,rgba(255,255,255,.5),rgba(255,255,255,.26) 45%,rgba(255,255,255,.36))}
 dialog::backdrop{background:rgba(246,250,254,.5)} /* neutral, so yellow sections do not turn green behind it */
+
+/* words on glass: Urbanist, whose round letters follow the capsule shape */
+@font-face{font-family:"Urbanist";src:url(fonts/urbanist.woff2) format("woff2");font-weight:100 900;font-display:swap}
+.nav-links a,.nav-cta.glass,.tabbar a,.keep{font-family:"Urbanist","Geist",var(--sans)!important;font-weight:700!important;letter-spacing:.002em!important}
+.nav-links a{font-size:16px}
+.nav-cta.glass,.keep{font-size:16.5px!important}
+.tabbar a{font-size:16px;padding:11px 15px}
+@media(max-width:900px){.nav-cta.glass{font-size:16px!important}}
+@media(max-width:350px){.tabbar a{padding-inline:11px}}
