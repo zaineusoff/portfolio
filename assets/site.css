@@ -667,10 +667,10 @@ html.loading{overflow:hidden}
 @media(max-width:900px){.about-copy>p.big{font-size:17px;line-height:1.5}.about-copy>p{font-size:15px}.about-copy{margin-top:4px}}
 
 /* chapters: longer, and more happens as you scroll each one */
-.js .disc{height:1380vh}
+.js .disc{height:1620vh}
 .chip.on{transition-delay:0s}
 .chip{transition:opacity .6s,scale .9s cubic-bezier(.3,1.4,.4,1)}
-@media(max-width:900px){.js .disc{height:1240vh}}
+@media(max-width:900px){.js .disc{height:1460vh}}
 
 /* ===== hero v2: floating glass capsules, orbiting labels, calmer name ===== */
 .nav,.nav.glass{position:fixed;inset:14px 0 auto 0;translate:none;width:auto;max-width:1680px;margin-inline:auto;padding:0 var(--pad);display:flex;align-items:center;justify-content:space-between;gap:12px;background:none;border:0;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;border-radius:0;pointer-events:none}
@@ -873,3 +873,111 @@ dialog::backdrop{background:rgba(190,218,240,.6)}
   .bars-delta{display:grid;grid-template-columns:auto 1fr auto 1fr;gap:10px;align-items:center}
   .tabbar.glass{background:linear-gradient(145deg,rgba(255,255,255,.88),rgba(255,255,255,.66))}
 }
+
+/* clearer glass: less white in it, a sharper lit rim, so the page shows through */
+.glass,.nav .glass,.nav-cta.glass,.chip,.disc[data-step="1"] .chip,.disc[data-step="2"] .chip{background:linear-gradient(145deg,rgba(255,255,255,.46),rgba(255,255,255,.1) 46%,rgba(255,255,255,.3));border:1px solid rgba(255,255,255,.8);-webkit-backdrop-filter:blur(11px) saturate(112%) brightness(1.03);backdrop-filter:blur(11px) saturate(112%) brightness(1.03);box-shadow:inset 0 1.5px 1px #fff,inset 1.5px 0 1px rgba(255,255,255,.7),inset 0 -1.5px 1px rgba(255,255,255,.85),inset 0 -10px 18px -12px rgba(90,160,215,.4),0 0 0 1px rgba(74,126,172,.14),0 14px 34px rgba(74,126,172,.16)}
+.glass::before{background:linear-gradient(180deg,rgba(255,255,255,.5),transparent 36%)}
+.card,.xp-list li,.tiles li{background:linear-gradient(145deg,rgba(255,255,255,.74),rgba(255,255,255,.4) 55%,rgba(255,255,255,.6));border-color:rgba(255,255,255,.95);box-shadow:inset 0 1.5px 0 #fff,0 0 0 1px rgba(74,126,172,.11),0 16px 42px rgba(74,126,172,.11)}
+.reach.glass{background:linear-gradient(145deg,rgba(255,255,255,.6),rgba(255,255,255,.28))}
+.btn,.btn.glass{background:var(--sky);border-color:transparent;box-shadow:inset 0 1.5px 0 rgba(255,255,255,.7),0 10px 24px rgba(74,126,172,.2)}
+.pill.glass,.case-img .pill,.film .pill{background:rgba(255,255,255,.74)}
+.film-play.glass{background:rgba(255,255,255,.78)}
+
+/* top bar type: Geist in sentence case, in place of the typewriter face */
+.nav-links a,.nav-cta.glass,.tabbar a{font-family:"Geist",var(--sans);font-weight:500!important;text-transform:none;letter-spacing:-.01em!important}
+.nav-links a{font-size:14.5px}
+.nav-cta.glass{font-size:15px!important;font-weight:600!important;gap:10px}
+.tabbar a{font-size:14px}
+
+/* the three chapters: "keep scrolling" takes the place of the tab bar */
+.keep{display:none}
+.js .keep{position:absolute;z-index:3;left:50%;bottom:40px;translate:-50% 0;display:inline-flex;align-items:center;gap:10px;min-height:46px;padding:0 20px 0 22px;border-radius:999px;font:600 15px "Geist",var(--sans);letter-spacing:-.01em}
+.keep svg{animation:keep 1.6s cubic-bezier(.45,0,.3,1) infinite}
+@keyframes keep{0%,100%{transform:translateY(-2px)}50%{transform:translateY(4px)}}
+@media(max-width:900px){
+  .js .keep{bottom:max(14px,env(safe-area-inset-bottom));min-height:50px}
+  .nav-cta.glass{font-size:14px!important}
+  .tabbar.glass{background:linear-gradient(145deg,rgba(255,255,255,.8),rgba(255,255,255,.58))}
+  .in-chapters .tabbar{transform:translateY(160%);opacity:0;pointer-events:none}
+}
+@media(prefers-reduced-motion:reduce){.keep svg{animation:none}}
+
+/* soft light behind the phone */
+.hero-stage::before,.contact-stage::before{content:"";position:absolute;inset:-6% -12%;background:radial-gradient(closest-side,rgba(168,211,245,.5),rgba(168,211,245,.18) 55%,transparent);pointer-events:none}
+.contact-stage{position:relative}.contact-stage::before{background:radial-gradient(closest-side,rgba(255,255,255,.7),rgba(255,255,255,.25) 55%,transparent)}
+/* the play triangle is made of borders, so it must not inherit the button's round corners */
+.film-play::before,.film-play.glass::before{border-radius:0}
+
+@media(max-width:900px){
+  /* the phone gives up height before the words do: text, progress line and button never share a row */
+  .js .disc-sticky{grid-template-rows:clamp(190px,calc(100svh - 486px),46svh) minmax(0,1fr)}
+  /* room for shadows, which a sideways scroller otherwise slices off */
+  .film-rail{padding-top:18px;margin-top:-18px;padding-bottom:64px;margin-bottom:-56px}
+}
+@media(max-width:900px) and (max-height:675px){
+  .js .panel .facts{display:none}
+  .js .disc-sticky{grid-template-rows:clamp(170px,calc(100svh - 400px),46svh) minmax(0,1fr)}
+}
+/* a tap leaves :hover switched on, so lifted cards would stay lifted on touch screens */
+@media(hover:none){
+  .film:hover,.case:hover,.tiles li:hover,.xp-list li:hover,.btn:hover,.nav-cta:hover,.socials a:hover{transform:none}
+  .film:hover img,.film:hover .film-play{scale:none;transform:none}
+  .film:hover .film-play.glass{background:rgba(255,255,255,.78)}
+}
+@media(max-width:900px){.contact-grid{grid-template-columns:minmax(0,1fr)}.contact-copy{min-width:0}}
+@media(max-width:385px){.socials{gap:6px}.socials a{padding:13px 11px;font-size:13px}.reach a b{font-size:15px}}
+
+/* keep scrolling: floats on the screen itself, rises in as the first chapter settles, sinks away after the last */
+.js .keep{position:fixed;z-index:20;opacity:0;visibility:hidden;transform:translateY(46px) scale(.86);transition:opacity .35s ease-in,transform .45s cubic-bezier(.5,0,.75,.3),visibility 0s .45s}
+.js .keep.on{opacity:1;visibility:visible;transform:none;transition:opacity .5s ease-out,transform .95s cubic-bezier(.22,1.5,.36,1),visibility 0s}
+.js .keep.on.moving{opacity:.62;transform:translateY(5px) scale(.94);transition:opacity .35s ease-out,transform .5s cubic-bezier(.16,1,.3,1),visibility 0s}
+/* the arrow drops through and the next one follows, instead of bobbing in place */
+.keep svg{animation:keepdrop 1.9s cubic-bezier(.6,0,.2,1) infinite}
+@keyframes keepdrop{0%{transform:translateY(-13px);opacity:0}30%,62%{transform:none;opacity:1}100%{transform:translateY(13px);opacity:0}}
+@media(prefers-reduced-motion:reduce){.js .keep,.js .keep.on,.js .keep.on.moving{transform:none}.keep svg{animation:none}}
+@media(max-width:900px){.chip[data-s="0"][data-d=".7"],.chip[data-s="1"][data-d="1.4"],.chip[data-s="2"][data-d=".7"]{margin-top:-34px}} /* the lower cards stay clear of the heading */
+
+/* ===== iPhone-style liquid glass: almost clear body, thin blur, light caught on the rim ===== */
+.glass,.nav .glass,.nav-cta.glass,.keep.glass,.tabbar.glass,.reach.glass,.chip,.disc[data-step="1"] .chip,.disc[data-step="2"] .chip{
+  background:linear-gradient(160deg,rgba(255,255,255,.24),rgba(255,255,255,.05) 42%,rgba(255,255,255,.12));border:0;
+  -webkit-backdrop-filter:blur(5px) saturate(125%);backdrop-filter:blur(5px) saturate(125%);
+  box-shadow:inset 0 0 14px rgba(255,255,255,.38),inset 0 -7px 12px -9px rgba(60,125,180,.45),inset 0 7px 12px -9px rgba(255,255,255,.95),0 1px 2px rgba(40,90,135,.14),0 12px 28px rgba(50,100,145,.17)}
+/* the rim: bright at two opposite corners, nearly gone between them, as light runs round a real edge */
+.glass::before,.chip::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1.4px;z-index:1;pointer-events:none;
+  background:linear-gradient(135deg,#fff 4%,rgba(255,255,255,.35) 26%,rgba(95,150,195,.34) 50%,rgba(255,255,255,.35) 74%,#fff 96%);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+.glass::after,.nav-cta.glass::after{opacity:.35}
+.lens{background:rgba(255,226,130,.78)}
+
+/* cards: same clear body without live blur, so long pages stay smooth */
+.card,.xp-list li,.tiles li{background:linear-gradient(150deg,rgba(255,255,255,.5),rgba(255,255,255,.14) 50%,rgba(255,255,255,.3));border-color:rgba(255,255,255,.9);
+  box-shadow:inset 0 0 22px rgba(255,255,255,.45),inset 0 1.5px 0 #fff,0 0 0 1px rgba(74,126,172,.12),0 16px 38px rgba(74,126,172,.12)}
+.xp-list time,.tiles .when,.pills span{background:rgba(255,255,255,.55)}
+.xp-list .now time{background:var(--sun)}
+.reach .ic,.reach li:nth-child(2) .ic{background:rgba(255,255,255,.5)}
+.btn.glass{background:linear-gradient(160deg,rgba(150,205,246,.72),rgba(150,205,246,.42))}
+
+/* over photos and films: clear smoked glass with white type */
+.pill.glass,.case-img .pill,.film .pill,.film-play.glass,.tabbar.glass.over-photo{color:#fff;background:linear-gradient(160deg,rgba(22,34,46,.26),rgba(22,34,46,.4));
+  box-shadow:inset 0 0 12px rgba(255,255,255,.16),inset 0 6px 10px -8px rgba(255,255,255,.7),0 8px 20px rgba(0,0,0,.18);text-shadow:0 1px 3px rgba(0,0,0,.35)}
+.film-play.glass::before{position:static;inset:auto;padding:0;width:0;height:0;background:none;-webkit-mask:none;mask:none;border-radius:0;border-left:13px solid #fff;border-block:8px solid transparent;margin-left:4px}
+.film-play.glass{border:1.3px solid rgba(255,255,255,.6)}
+.tabbar a{transition:color .3s}
+.tabbar.over-photo a:not([aria-current]){color:#fff}
+.tabbar.over-photo a[aria-current]{color:var(--ink);text-shadow:none}
+@media(hover:hover){.film:hover .film-play.glass{background:var(--sun)}.film:hover .film-play.glass::before{border-left-color:var(--ink)}}
+@media(hover:none){.film:hover .film-play.glass{background:linear-gradient(160deg,rgba(22,34,46,.26),rgba(22,34,46,.4))}}
+dialog{background:rgba(255,255,255,.72);-webkit-backdrop-filter:blur(26px) saturate(140%);backdrop-filter:blur(26px) saturate(140%)}
+/* bars that pass over paragraphs blur a little more, so their own words stay the clear ones */
+.tabbar.glass,.nav .glass{-webkit-backdrop-filter:blur(11px) saturate(125%);backdrop-filter:blur(11px) saturate(125%)}
+.tabbar.glass:not(.over-photo),.nav .glass{background:linear-gradient(160deg,rgba(255,255,255,.5),rgba(255,255,255,.26) 45%,rgba(255,255,255,.36))}
+dialog::backdrop{background:rgba(246,250,254,.5)} /* neutral, so yellow sections do not turn green behind it */
+
+/* words on glass: Urbanist, whose round letters follow the capsule shape */
+@font-face{font-family:"Urbanist";src:url(fonts/urbanist.woff2) format("woff2");font-weight:100 900;font-display:swap}
+.nav-links a,.nav-cta.glass,.tabbar a,.keep{font-family:"Urbanist","Geist",var(--sans)!important;font-weight:700!important;letter-spacing:.002em!important}
+.nav-links a{font-size:16px}
+.nav-cta.glass,.keep{font-size:16.5px!important}
+.tabbar a{font-size:16px;padding:11px 15px}
+@media(max-width:900px){.nav-cta.glass{font-size:16px!important}}
+@media(max-width:350px){.tabbar a{padding-inline:11px}}

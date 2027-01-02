@@ -85,6 +85,21 @@ async function init() {
   const glassEdge = new THREE.Mesh(flat(PW - .05, PH - .05, R - .025), new THREE.MeshBasicMaterial({ color: 0xa8d3f5, transparent: true, opacity: 0, depthWrite: false }));
   glass.add(glassEdge);
 
+  // the front glass as a real sheet: clear body, bright polished rim and two soft reflections. Only seen when the phone opens
+  const sheet = new THREE.Group(); sheet.visible = false; phone.add(sheet);
+  const sheetG = new THREE.ExtrudeGeometry(rr(PW - .05, PH - .05, R - .025), { depth: .025, bevelEnabled: true, bevelThickness: .012, bevelSize: .012, bevelSegments: 4, curveSegments: 24 });
+  const sheetM = new THREE.MeshPhysicalMaterial({ color: 0xcfe9fc, metalness: 0, roughness: .03, clearcoat: 1, clearcoatRoughness: .02, envMapIntensity: 1.6, transparent: true, opacity: 0, depthWrite: false });
+  sheet.add(new THREE.Mesh(sheetG, sheetM));
+  const rimS = rr(PW - .03, PH - .03, R - .015); rimS.holes.push(rr(PW - .085, PH - .085, R - .04));
+  const rimM = new THREE.MeshBasicMaterial({ color: 0x5fb0ea, transparent: true, opacity: 0, depthWrite: false, toneMapped: false, side: THREE.DoubleSide });
+  const rimBack = new THREE.Mesh(new THREE.ShapeGeometry(rimS, 24), rimM); rimBack.position.z = -.013; sheet.add(rimBack);
+  const rimW = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0, depthWrite: false, toneMapped: false, side: THREE.DoubleSide });
+  const rimFront = new THREE.Mesh(rimBack.geometry, rimW); rimFront.position.z = .039; sheet.add(rimFront);
+  const gcv = document.createElement('canvas'); gcv.width = 320; gcv.height = 660;
+  { const x = gcv.getContext('2d'), band = (a, b, o) => { x.fillStyle = `rgba(255,255,255,${o})`; x.beginPath(); x.moveTo(a, 0); x.lineTo(b, 0); x.lineTo(b - 330, 660); x.lineTo(a - 330, 660); x.fill(); }; band(210, 350, .6); band(385, 420, .5); }
+  const glareM = new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(gcv), transparent: true, opacity: 0, depthWrite: false, toneMapped: false });
+  const glare = new THREE.Mesh(flat(PW - .07, PH - .07, R - .03), glareM); glare.position.z = .041; sheet.add(glare);
+
   // wireframe layer, only seen when the phone opens
   const wc = document.createElement('canvas'); wc.width = SW; wc.height = SH;
   { const w = wc.getContext('2d'); w.strokeStyle = DEEP; w.lineWidth = 5; w.fillStyle = 'rgba(168,211,245,.35)';
@@ -99,7 +114,7 @@ async function init() {
   const gc = document.createElement('canvas'); gc.width = gc.height = 256;
   { const x = gc.getContext('2d'), gr = x.createRadialGradient(128, 128, 0, 128, 128, 128); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(.35, 'rgba(255,255,255,.35)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = gr; x.fillRect(0, 0, 256, 256); }
   const glow = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(gc), color: HOT, transparent: true, opacity: 0, depthWrite: false, toneMapped: false }));
-  scene.add(glow);
+  glow.visible = false; scene.add(glow); // the light behind the phone is drawn in CSS: see-through WebGL gradients turn speckled on iPhones
 
   /* ---------- hero orbit: two rings and three glass beads that carry the labels ---------- */
   const orbit = new THREE.Group(); orbit.visible = false; scene.add(orbit);
@@ -220,7 +235,7 @@ async function init() {
     if (discEl && stickyEl) {
       const r = discEl.getBoundingClientRect(), span = r.height - stickyEl.offsetHeight;
       hand = c01(1 - r.top / ((heroEl && heroEl.offsetHeight) || innerHeight));
-      const d = span > 0 ? c01(-r.top / span) * 12.8 : 0; q = d < 6.6 ? d / 3 : Math.min(2.999, 2.2 + (d - 6.6) / 6.2 * .8); // same pacing as site.js
+      const d = span > 0 ? c01(-r.top / span) * 15.2 : 0; q = d < 3 ? d / 3 : d < 8.4 ? 1 + (d - 3) / 5.4 : d < 9 ? 2 + (d - 8.4) / 3 : Math.min(2.999, 2.2 + (d - 9) / 6.2 * .8); // same pacing as site.js
     }
     let best = active;
     for (const s of stages) if (s.vis > (best ? best.vis * (best === active ? 1.2 : 1) : 0)) best = s;
@@ -237,7 +252,7 @@ async function init() {
     origin.set(nx, ny);
   };
   const POSES = {
-    hero: { rx: -.07, ry: -.38, rz: .06, c: 0xf3f8fd, gl: .55, s: 0, k: 1.04, ex: 0 },
+    hero: { rx: -.07, ry: -.38, rz: .06, c: 0xffc84a, gl: .55, s: 0, k: 1.04, ex: 0 },
     d0: { rx: -.04, ry: -.4, rz: .04, c: 0xffffff, gl: 0, s: 1, k: 1, ex: 0 },
     d1: { rx: -.02, ry: .4, rz: -.05, c: 0x8fc8f2, gl: 0, s: 2, k: 1, ex: 0 },
     d2: { rx: -.26, ry: -.74, rz: .12, c: 0xffe08a, gl: 0, s: 3, k: .8, ex: 1 },
@@ -336,6 +351,7 @@ async function init() {
       rx += Math.sin(near * TAU) * .07; rz -= Math.sin(near * TAU) * .04;
       if (!atEnd) { const idle = 1 - ss(hand / .3); ry += Math.sin(t * .5) * .26 * idle; rx += Math.sin(t * .37) * .05 * idle; }
     }
+    if (!atEnd && !reduced) { const v = Math.sin(Math.PI * c01((q - 1.15) / .7)); ry -= .62 * v * v; rx += .05 * v; } // content: the phone swings slowly while the film plays
     if (!atEnd && !reduced) { const w = c01((q - 2.2) / .8); ry += 1.3 * sm((w - .24) / .46) - .5 * sm((w - .78) / .2); rx += .16 * sm((w - .24) / .5); }
     if (!coarse && ptr.in && !reduced && !drag) { ry += ptr.x * .22; rx -= ptr.y * .14; tx += ptr.x * .08; }
     V.x = sp(P.x, V.x, tx, 70, 16.7, dt); V.y = sp(P.y, V.y, ty, 70, 16.7, dt); P.x += V.x * dt; P.y += V.y * dt;
@@ -349,7 +365,10 @@ async function init() {
 
     phone.position.set(P.x + origin.x, P.y + origin.y, 0); phone.rotation.set(Rt.x, Rt.y - (reduced ? 0 : TH * TAU), Rt.z); phone.scale.setScalar(S);
     screenG.position.z = e * .7; wire.position.z = FZ + .001 + e * .35; wire.material.opacity = Math.min(1, e * 1.4); wire.visible = e > .01;
-    glass.position.z = FZ + .004 + e * 1.3; glassEdge.material.opacity = Math.min(.3, e * .3);
+    glass.position.z = FZ + .004 + e * 1.3; glassEdge.material.opacity = 0;
+    const bz = Math.min(1, e * 2); bezel.scale.set(lerp(.9, 1, bz), lerp(.94, 1, bz), 1); // hidden while closed so the phone's own colour frames the screen; the opened screen gets its dark edge
+    const gk = Math.min(1, e * 1.5); sheet.visible = e > .01; glass.visible = !sheet.visible; sheet.position.z = FZ + .01 + e * 1.3;
+    sheetM.opacity = .26 * gk; rimM.opacity = .95 * gk; rimW.opacity = .9 * gk; glareM.opacity = .62 * gk; glareM.map.offset.x = Math.sin(phone.rotation.y) * .12;
     glow.position.set(phone.position.x, phone.position.y, -2); glow.scale.setScalar(S * 6.4); glow.material.opacity = GL;
     // orbit lives in the hero only: it opens with the entrance and widens away on scroll
     const hp2 = s.name === 'hero' ? Math.min(1, Math.max(0, scrollY / (innerHeight * .7))) : 1, oOn = false;

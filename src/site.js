@@ -82,6 +82,9 @@ import Lenis from 'lenis';
     }
     const s = `rgb(${c.map(Math.round)})`; if (s !== skinNow) skin.style.backgroundColor = skinNow = s;
   };
+  const heroCopy = $('.hero-copy');
+  const tabbar = $('.tabbar'), photos = $$('.film, .case-img, .about-photo');
+  const keep = $('.keep'); let rest = 0;
   let step = -1, queued = false, lastY = scrollY, curSec = null;
   const setStep = n => {
     if (n === step) return; step = n; root.dataset.step = n; disc.dataset.step = n;
@@ -97,25 +100,38 @@ import Lenis from 'lenis';
     // measured against the pinned panel (100svh), not innerHeight, which changes while the iOS toolbar slides
     const r = disc.getBoundingClientRect(), span = r.height - (sticky ? sticky.offsetHeight : vh);
     const p = span > 0 ? Math.min(.999, Math.max(0, -r.top / span)) : 0;
-    // the page scrolls 3.0 screens per chapter until the phone is about to open (2.2), then slows right down:
-    // the last .8 gets 6.2 screens, so the opened phone can't be skipped by a fast flick. Shared with the 3D scene.
-    const d = p * 12.8, cq = window.__cq = d < 6.6 ? d / 3 : Math.min(2.999, 2.2 + (d - 6.6) / 6.2 * .8);
+    // pacing, in screens of scroll: strategy 3, content 5.4, then build 6.8, most of it with the phone open.
+    // scene.js uses the same numbers, so change both together.
+    const d = p * 15.2, cq = d < 3 ? d / 3 : d < 8.4 ? 1 + (d - 3) / 5.4 : d < 9 ? 2 + (d - 8.4) / 3 : Math.min(2.999, 2.2 + (d - 9) / 6.2 * .8);
+    root.classList.toggle('in-chapters', r.bottom > vh * 1.02); // from the top of the page until the last chapter lets go
+    const keepOn = r.top < vh * .05 && r.bottom > vh * 1.02; keep.classList.toggle('on', keepOn); keep.inert = !keepOn;
+    if (!fine && !reduced) heroCopy.style.opacity = Math.max(0, 1 - y / (vh * .28)).toFixed(3); // the phone travels over this text, so it clears the way first
     setStep(Math.floor(cq)); window.__lp = cq - Math.floor(cq);
     chips.forEach(c => c.classList.toggle('on', +c.dataset.s === step && (reduced || (window.__lp > +c.dataset.at && window.__lp < .94))));
     if (r.bottom > 0 && r.top < vh) {
       // only the chapter on screen is moved; the other two are hidden and cost nothing
       words.forEach((w, i) => { if (+w.dataset.s === step) w.style.transform = `translate3d(${(i % 2 ? -46 + p * 46 : -p * 46).toFixed(2)}%,0,0)`; });
       if (rail) rail.style.transform = `scaleX(${p.toFixed(3)})`;
-      if (!reduced) chips.forEach(c => { if (+c.dataset.s === step) c.style.translate = `0 ${((.5 - window.__lp) * 140 * (+c.dataset.d || 1)).toFixed(1)}px`; });
+      if (!reduced) chips.forEach(c => { if (+c.dataset.s === step) c.style.translate = `0 ${((.5 - window.__lp) * (innerWidth > 900 ? 140 : 64) * (+c.dataset.d || 1)).toFixed(1)}px`; });
     }
     if (!reduced) {
       orbs.forEach((o, i) => o.style.transform = `translate3d(0,${(-y * [.12, .2, .07][i]).toFixed(1)}px,0)`);
       plx.forEach(el => { const b = el.getBoundingClientRect(); if (b.bottom < -80 || b.top > vh + 80) return; el.firstElementChild.style.translate = `0 ${(((b.top + b.height / 2) - vh / 2) * -.07).toFixed(1)}px`; });
     }
     tint(vh);
+    // like iPhone glass, the tab bar flips to light text while it is over a photo or film
+    if (tabbar && !root.classList.contains('in-chapters')) { const m = vh - 44; tabbar.classList.toggle('over-photo', photos.some(el => { const b = el.getBoundingClientRect(); return b.top < m && b.bottom > m && b.right > innerWidth * .3 && b.left < innerWidth * .7; })); }
     let cur = null; secs.forEach((s, i) => { if (s && s.getBoundingClientRect().top < vh * .45) cur = secIds[i]; });
     if (cur !== curSec) { curSec = cur; setLens(cur); }
   };
+  /* "keep scrolling" also works as a button: it moves on to the next chapter, then to the work */
+  $('.keep').addEventListener('click', () => {
+    const span = disc.offsetHeight - sticky.offsetHeight, top = disc.getBoundingClientRect().top + scrollY;
+    const y = step < 2 ? top + span * [3.9, 9.6][step] / 15.2 : top + disc.offsetHeight - 30;
+    lenis ? lenis.scrollTo(y, { duration: 2 }) : scrollTo({ top: y, behavior: reduced ? 'auto' : 'smooth' });
+  });
+  // it steps back while the page is moving and comes forward again once the visitor pauses
+  addEventListener('scroll', () => { keep.classList.add('moving'); clearTimeout(rest); rest = setTimeout(() => keep.classList.remove('moving'), 220); }, { passive: true });
   addEventListener('scroll', () => { if (!queued) { queued = true; requestAnimationFrame(onScroll); } }, { passive: true });
   addEventListener('resize', () => { onScroll(); setLens(curSec); }); onScroll();
 
