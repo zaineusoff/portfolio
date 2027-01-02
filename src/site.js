@@ -97,9 +97,10 @@ import Lenis from 'lenis';
     // measured against the pinned panel (100svh), not innerHeight, which changes while the iOS toolbar slides
     const r = disc.getBoundingClientRect(), span = r.height - (sticky ? sticky.offsetHeight : vh);
     const p = span > 0 ? Math.min(.999, Math.max(0, -r.top / span)) : 0;
-    // the page scrolls 3.0 screens per chapter until the phone is about to open (2.2), then slows right down:
-    // the last .8 gets 6.2 screens, so the opened phone can't be skipped by a fast flick. Shared with the 3D scene.
-    const d = p * 12.8, cq = window.__cq = d < 6.6 ? d / 3 : Math.min(2.999, 2.2 + (d - 6.6) / 6.2 * .8);
+    // pacing, in screens of scroll: strategy 3, content 5.4, then build 6.8, most of it with the phone open.
+    // scene.js uses the same numbers, so change both together.
+    const d = p * 15.2, cq = d < 3 ? d / 3 : d < 8.4 ? 1 + (d - 3) / 5.4 : d < 9 ? 2 + (d - 8.4) / 3 : Math.min(2.999, 2.2 + (d - 9) / 6.2 * .8);
+    root.classList.toggle('in-chapters', r.top < vh * .5 && r.bottom > vh * 1.02);
     setStep(Math.floor(cq)); window.__lp = cq - Math.floor(cq);
     chips.forEach(c => c.classList.toggle('on', +c.dataset.s === step && (reduced || (window.__lp > +c.dataset.at && window.__lp < .94))));
     if (r.bottom > 0 && r.top < vh) {
@@ -116,6 +117,12 @@ import Lenis from 'lenis';
     let cur = null; secs.forEach((s, i) => { if (s && s.getBoundingClientRect().top < vh * .45) cur = secIds[i]; });
     if (cur !== curSec) { curSec = cur; setLens(cur); }
   };
+  /* "keep scrolling" also works as a button: it moves on to the next chapter, then to the work */
+  $('.keep').addEventListener('click', () => {
+    const span = disc.offsetHeight - sticky.offsetHeight, top = disc.getBoundingClientRect().top + scrollY;
+    const y = step < 2 ? top + span * [3.9, 9.6][step] / 15.2 : top + disc.offsetHeight - 30;
+    lenis ? lenis.scrollTo(y, { duration: 2 }) : scrollTo({ top: y, behavior: reduced ? 'auto' : 'smooth' });
+  });
   addEventListener('scroll', () => { if (!queued) { queued = true; requestAnimationFrame(onScroll); } }, { passive: true });
   addEventListener('resize', () => { onScroll(); setLens(curSec); }); onScroll();
 

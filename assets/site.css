@@ -667,10 +667,10 @@ html.loading{overflow:hidden}
 @media(max-width:900px){.about-copy>p.big{font-size:17px;line-height:1.5}.about-copy>p{font-size:15px}.about-copy{margin-top:4px}}
 
 /* chapters: longer, and more happens as you scroll each one */
-.js .disc{height:1380vh}
+.js .disc{height:1620vh}
 .chip.on{transition-delay:0s}
 .chip{transition:opacity .6s,scale .9s cubic-bezier(.3,1.4,.4,1)}
-@media(max-width:900px){.js .disc{height:1240vh}}
+@media(max-width:900px){.js .disc{height:1460vh}}
 
 /* ===== hero v2: floating glass capsules, orbiting labels, calmer name ===== */
 .nav,.nav.glass{position:fixed;inset:14px 0 auto 0;translate:none;width:auto;max-width:1680px;margin-inline:auto;padding:0 var(--pad);display:flex;align-items:center;justify-content:space-between;gap:12px;background:none;border:0;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;border-radius:0;pointer-events:none}
@@ -873,3 +873,31 @@ dialog::backdrop{background:rgba(190,218,240,.6)}
   .bars-delta{display:grid;grid-template-columns:auto 1fr auto 1fr;gap:10px;align-items:center}
   .tabbar.glass{background:linear-gradient(145deg,rgba(255,255,255,.88),rgba(255,255,255,.66))}
 }
+
+/* clearer glass: less white in it, a sharper lit rim, so the page shows through */
+.glass,.nav .glass,.nav-cta.glass,.chip,.disc[data-step="1"] .chip,.disc[data-step="2"] .chip{background:linear-gradient(145deg,rgba(255,255,255,.46),rgba(255,255,255,.1) 46%,rgba(255,255,255,.3));border:1px solid rgba(255,255,255,.8);-webkit-backdrop-filter:blur(11px) saturate(112%) brightness(1.03);backdrop-filter:blur(11px) saturate(112%) brightness(1.03);box-shadow:inset 0 1.5px 1px #fff,inset 1.5px 0 1px rgba(255,255,255,.7),inset 0 -1.5px 1px rgba(255,255,255,.85),inset 0 -10px 18px -12px rgba(90,160,215,.4),0 0 0 1px rgba(74,126,172,.14),0 14px 34px rgba(74,126,172,.16)}
+.glass::before{background:linear-gradient(180deg,rgba(255,255,255,.5),transparent 36%)}
+.card,.xp-list li,.tiles li{background:linear-gradient(145deg,rgba(255,255,255,.74),rgba(255,255,255,.4) 55%,rgba(255,255,255,.6));border-color:rgba(255,255,255,.95);box-shadow:inset 0 1.5px 0 #fff,0 0 0 1px rgba(74,126,172,.11),0 16px 42px rgba(74,126,172,.11)}
+.reach.glass{background:linear-gradient(145deg,rgba(255,255,255,.6),rgba(255,255,255,.28))}
+.btn,.btn.glass{background:var(--sky);border-color:transparent;box-shadow:inset 0 1.5px 0 rgba(255,255,255,.7),0 10px 24px rgba(74,126,172,.2)}
+.pill.glass,.case-img .pill,.film .pill{background:rgba(255,255,255,.74)}
+.film-play.glass{background:rgba(255,255,255,.78)}
+
+/* top bar type: Geist in sentence case, in place of the typewriter face */
+.nav-links a,.nav-cta.glass,.tabbar a{font-family:"Geist",var(--sans);font-weight:500!important;text-transform:none;letter-spacing:-.01em!important}
+.nav-links a{font-size:14.5px}
+.nav-cta.glass{font-size:15px!important;font-weight:600!important;gap:10px}
+.tabbar a{font-size:14px}
+
+/* the three chapters: "keep scrolling" takes the place of the tab bar */
+.keep{display:none}
+.js .keep{position:absolute;z-index:3;left:50%;bottom:40px;translate:-50% 0;display:inline-flex;align-items:center;gap:10px;min-height:46px;padding:0 20px 0 22px;border-radius:999px;font:600 15px "Geist",var(--sans);letter-spacing:-.01em}
+.keep svg{animation:keep 1.6s cubic-bezier(.45,0,.3,1) infinite}
+@keyframes keep{0%,100%{transform:translateY(-2px)}50%{transform:translateY(4px)}}
+@media(max-width:900px){
+  .js .keep{bottom:max(14px,env(safe-area-inset-bottom));min-height:50px}
+  .nav-cta.glass{font-size:14px!important}
+  .tabbar.glass{background:linear-gradient(145deg,rgba(255,255,255,.8),rgba(255,255,255,.58))}
+  .in-chapters .tabbar{transform:translateY(160%);opacity:0;pointer-events:none}
+}
+@media(prefers-reduced-motion:reduce){.keep svg{animation:none}}
