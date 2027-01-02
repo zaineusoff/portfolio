@@ -83,6 +83,7 @@ import Lenis from 'lenis';
     const s = `rgb(${c.map(Math.round)})`; if (s !== skinNow) skin.style.backgroundColor = skinNow = s;
   };
   const heroCopy = $('.hero-copy');
+  const tabbar = $('.tabbar'), photos = $$('.film, .case-img, .about-photo');
   const keep = $('.keep'); let rest = 0;
   let step = -1, queued = false, lastY = scrollY, curSec = null;
   const setStep = n => {
@@ -118,6 +119,8 @@ import Lenis from 'lenis';
       plx.forEach(el => { const b = el.getBoundingClientRect(); if (b.bottom < -80 || b.top > vh + 80) return; el.firstElementChild.style.translate = `0 ${(((b.top + b.height / 2) - vh / 2) * -.07).toFixed(1)}px`; });
     }
     tint(vh);
+    // like iPhone glass, the tab bar flips to light text while it is over a photo or film
+    if (tabbar && !root.classList.contains('in-chapters')) { const m = vh - 44; tabbar.classList.toggle('over-photo', photos.some(el => { const b = el.getBoundingClientRect(); return b.top < m && b.bottom > m && b.right > innerWidth * .3 && b.left < innerWidth * .7; })); }
     let cur = null; secs.forEach((s, i) => { if (s && s.getBoundingClientRect().top < vh * .45) cur = secIds[i]; });
     if (cur !== curSec) { curSec = cur; setLens(cur); }
   };

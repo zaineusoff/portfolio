@@ -936,3 +936,39 @@ dialog::backdrop{background:rgba(190,218,240,.6)}
 @keyframes keepdrop{0%{transform:translateY(-13px);opacity:0}30%,62%{transform:none;opacity:1}100%{transform:translateY(13px);opacity:0}}
 @media(prefers-reduced-motion:reduce){.js .keep,.js .keep.on,.js .keep.on.moving{transform:none}.keep svg{animation:none}}
 @media(max-width:900px){.chip[data-s="0"][data-d=".7"],.chip[data-s="1"][data-d="1.4"],.chip[data-s="2"][data-d=".7"]{margin-top:-34px}} /* the lower cards stay clear of the heading */
+
+/* ===== iPhone-style liquid glass: almost clear body, thin blur, light caught on the rim ===== */
+.glass,.nav .glass,.nav-cta.glass,.keep.glass,.tabbar.glass,.reach.glass,.chip,.disc[data-step="1"] .chip,.disc[data-step="2"] .chip{
+  background:linear-gradient(160deg,rgba(255,255,255,.24),rgba(255,255,255,.05) 42%,rgba(255,255,255,.12));border:0;
+  -webkit-backdrop-filter:blur(5px) saturate(125%);backdrop-filter:blur(5px) saturate(125%);
+  box-shadow:inset 0 0 14px rgba(255,255,255,.38),inset 0 -7px 12px -9px rgba(60,125,180,.45),inset 0 7px 12px -9px rgba(255,255,255,.95),0 1px 2px rgba(40,90,135,.14),0 12px 28px rgba(50,100,145,.17)}
+/* the rim: bright at two opposite corners, nearly gone between them, as light runs round a real edge */
+.glass::before,.chip::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1.4px;z-index:1;pointer-events:none;
+  background:linear-gradient(135deg,#fff 4%,rgba(255,255,255,.35) 26%,rgba(95,150,195,.34) 50%,rgba(255,255,255,.35) 74%,#fff 96%);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+.glass::after,.nav-cta.glass::after{opacity:.35}
+.lens{background:rgba(255,226,130,.78)}
+
+/* cards: same clear body without live blur, so long pages stay smooth */
+.card,.xp-list li,.tiles li{background:linear-gradient(150deg,rgba(255,255,255,.5),rgba(255,255,255,.14) 50%,rgba(255,255,255,.3));border-color:rgba(255,255,255,.9);
+  box-shadow:inset 0 0 22px rgba(255,255,255,.45),inset 0 1.5px 0 #fff,0 0 0 1px rgba(74,126,172,.12),0 16px 38px rgba(74,126,172,.12)}
+.xp-list time,.tiles .when,.pills span{background:rgba(255,255,255,.55)}
+.xp-list .now time{background:var(--sun)}
+.reach .ic,.reach li:nth-child(2) .ic{background:rgba(255,255,255,.5)}
+.btn.glass{background:linear-gradient(160deg,rgba(150,205,246,.72),rgba(150,205,246,.42))}
+
+/* over photos and films: clear smoked glass with white type */
+.pill.glass,.case-img .pill,.film .pill,.film-play.glass,.tabbar.glass.over-photo{color:#fff;background:linear-gradient(160deg,rgba(22,34,46,.26),rgba(22,34,46,.4));
+  box-shadow:inset 0 0 12px rgba(255,255,255,.16),inset 0 6px 10px -8px rgba(255,255,255,.7),0 8px 20px rgba(0,0,0,.18);text-shadow:0 1px 3px rgba(0,0,0,.35)}
+.film-play.glass::before{position:static;inset:auto;padding:0;width:0;height:0;background:none;-webkit-mask:none;mask:none;border-radius:0;border-left:13px solid #fff;border-block:8px solid transparent;margin-left:4px}
+.film-play.glass{border:1.3px solid rgba(255,255,255,.6)}
+.tabbar a{transition:color .3s}
+.tabbar.over-photo a:not([aria-current]){color:#fff}
+.tabbar.over-photo a[aria-current]{color:var(--ink);text-shadow:none}
+@media(hover:hover){.film:hover .film-play.glass{background:var(--sun)}.film:hover .film-play.glass::before{border-left-color:var(--ink)}}
+@media(hover:none){.film:hover .film-play.glass{background:linear-gradient(160deg,rgba(22,34,46,.26),rgba(22,34,46,.4))}}
+dialog{background:rgba(255,255,255,.72);-webkit-backdrop-filter:blur(26px) saturate(140%);backdrop-filter:blur(26px) saturate(140%)}
+/* bars that pass over paragraphs blur a little more, so their own words stay the clear ones */
+.tabbar.glass,.nav .glass{-webkit-backdrop-filter:blur(11px) saturate(125%);backdrop-filter:blur(11px) saturate(125%)}
+.tabbar.glass:not(.over-photo),.nav .glass{background:linear-gradient(160deg,rgba(255,255,255,.5),rgba(255,255,255,.26) 45%,rgba(255,255,255,.36))}
+dialog::backdrop{background:rgba(246,250,254,.5)} /* neutral, so yellow sections do not turn green behind it */
