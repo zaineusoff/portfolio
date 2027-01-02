@@ -8,7 +8,7 @@ const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const coarse = matchMedia('(hover: none)').matches;
 const ON = '#1E2D3D', W0 = '#FFFFFF'; // type on coloured buttons, type on photos: the same day and night
 const DAY = { HOT: '#A8D3F5', SUN: '#FFE694', DEEP: '#2D6DA3', INK: '#1E2D3D', PAPER: '#FFFFFF', GREY: '#5B6F83', CODE: '#F4F9FE', NOTE: '#FFF0B3', RULE: 'rgba(30,45,61,.14)', DOT3: '#D3E0EC', FADE: '255,255,255', TALK: '#A8D3F5' };
-const NIGHT = { HOT: '#8CC4F2', SUN: '#E9C67C', DEEP: '#8CC4F2', INK: '#EDF3FA', PAPER: '#0E1A2C', GREY: '#93A5B9', CODE: '#0C1626', NOTE: '#2B2314', RULE: 'rgba(200,225,250,.18)', DOT3: '#34475C', FADE: '14,26,44', TALK: '#16324F' };
+const NIGHT = { HOT: '#8CC4F2', SUN: '#E9C67C', DEEP: '#8CC4F2', INK: '#EDF3FA', PAPER: '#0A0E16', GREY: '#93A5B9', CODE: '#0A0E16', NOTE: '#2B2314', RULE: 'rgba(200,225,250,.18)', DOT3: '#34475C', FADE: '10,14,22', TALK: '#16324F' };
 let night = document.documentElement.dataset.mode === 'dark', { HOT, SUN, DEEP, INK, PAPER, GREY, CODE, NOTE, RULE, DOT3, FADE, TALK } = night ? NIGHT : DAY;
 const PW = 1.5, PH = 3.1, R = .26, TAU = Math.PI * 2;
 
@@ -256,11 +256,11 @@ async function init() {
     origin.set(nx, ny);
   };
   const POSES = {
-    hero: { rx: -.07, ry: -.38, rz: .06, c: 0xffc84a, n: 0xd8a548, gl: .55, s: 0, k: 1.04, ex: 0 },
-    d0: { rx: -.04, ry: -.4, rz: .04, c: 0xffffff, n: 0xc9d6e4, gl: 0, s: 1, k: 1, ex: 0 },
-    d1: { rx: -.02, ry: .4, rz: -.05, c: 0x8fc8f2, n: 0x4f93cf, gl: 0, s: 2, k: 1, ex: 0 },
-    d2: { rx: -.26, ry: -.74, rz: .12, c: 0xffe08a, n: 0xd8a548, gl: 0, s: 3, k: .8, ex: 1 },
-    end: { rx: -.08, ry: .42, rz: -.06, c: 0xf3f8fd, n: 0xc9d6e4, gl: .55, s: 4, k: 1, ex: 0 },
+    hero: { rx: -.07, ry: -.38, rz: .06, c: 0xffc84a, n: 0x2f66ad, gl: .55, s: 0, k: 1.04, ex: 0 },
+    d0: { rx: -.04, ry: -.4, rz: .04, c: 0xffffff, n: 0x1b212b, gl: 0, s: 1, k: 1, ex: 0 },
+    d1: { rx: -.02, ry: .4, rz: -.05, c: 0x8fc8f2, n: 0x94702c, gl: 0, s: 2, k: 1, ex: 0 },
+    d2: { rx: -.26, ry: -.74, rz: .12, c: 0xffe08a, n: 0x2f66ad, gl: 0, s: 3, k: .8, ex: 1 },
+    end: { rx: -.08, ry: .42, rz: -.06, c: 0xf3f8fd, n: 0x1b212b, gl: .55, s: 4, k: 1, ex: 0 },
   };
   const LINE = [POSES.hero, POSES.d0, POSES.d1, POSES.d2];
   // One full turn per change of screen, tied to the scroll: th counts turns (0 hero, 1 strategy, 2 content, 3 build).
@@ -381,7 +381,7 @@ async function init() {
     glass.position.z = FZ + .004 + e * 1.3; glassEdge.material.opacity = 0;
     const bz = Math.min(1, e * 2); bezel.scale.set(lerp(.9, 1, bz), lerp(.94, 1, bz), 1); // hidden while closed so the phone's own colour frames the screen; the opened screen gets its dark edge
     const gk = Math.min(1, e * 1.5); sheet.visible = e > .01; glass.visible = !sheet.visible; sheet.position.z = FZ + .01 + e * 1.3;
-    sheetM.opacity = .26 * gk; rimM.opacity = .95 * gk; rimW.opacity = .9 * gk; glareM.opacity = .62 * gk; glareM.map.offset.x = Math.sin(phone.rotation.y) * .12;
+    sheetM.opacity = .26 * gk; rimM.opacity = .95 * gk; rimW.opacity = (night ? .55 : .9) * gk; glareM.opacity = (night ? .24 : .62) * gk; glareM.map.offset.x = Math.sin(phone.rotation.y) * .12;
     glow.position.set(phone.position.x, phone.position.y, -2); glow.scale.setScalar(S * 6.4); glow.material.opacity = GL;
     // orbit lives in the hero only: it opens with the entrance and widens away on scroll
     const hp2 = s.name === 'hero' ? Math.min(1, Math.max(0, scrollY / (innerHeight * .7))) : 1, oOn = false;

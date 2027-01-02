@@ -73,9 +73,9 @@ import Lenis from 'lenis';
   const words = $$('.disc-word'), chips = $$('.chip'), rail = $('.disc-rail i'), countEl = $('.disc-count'), orbs = $$('.orbs i'), plx = $$('.plx');
   const secIds = ['work', 'films', 'about', 'experience', 'contact'], secs = secIds.map(id => document.getElementById(id));
   /* the page changes colour as it scrolls: each section has its own, and the change passes through white */
-  // each ground has a day and a night colour; night keeps the same rhythm: midnight, lit blue, warm bronze
+  // each ground has a day and a night colour; night keeps the same rhythm: black, deep blue, dark bronze
   const DAY = { base: [255, 255, 255], ch: [[191, 224, 249], [255, 240, 179], [244, 249, 254]], sun: [255, 241, 184], sunl: [255, 244, 204], sky: [191, 224, 249], mist: [217, 236, 251] };
-  const NIGHT = { base: [10, 17, 32], ch: [[17, 40, 68], [43, 35, 19], [12, 22, 40]], sun: [36, 30, 18], sunl: [30, 26, 19], sky: [17, 40, 68], mist: [14, 30, 52] };
+  const NIGHT = { base: [6, 8, 13], ch: [[13, 32, 56], [36, 28, 14], [8, 12, 21]], sun: [29, 23, 13], sunl: [22, 18, 12], sky: [13, 32, 56], mist: [10, 22, 39] };
   let PAL = root.dataset.mode === 'dark' ? NIGHT : DAY;
   const skin = $('.orbs'), TINTS = [['#work', 'sun'], ['.caselist', 'base'], ['#films', 'sky'], ['#playground', 'sun'], ['#about', 'mist'], ['.about .tiles', 'base'], ['#experience', 'sunl'], ['.xp-list li:nth-child(4)', 'mist'], ['#expertise', 'sun'], ['#contact', 'sky']].map(([s, c]) => ({ el: $(s), c }));
   const c01 = v => Math.min(1, Math.max(0, v)), sm = v => { v = c01(v); return v * v * (3 - 2 * v); };
@@ -174,7 +174,7 @@ import Lenis from 'lenis';
 
   /* dark mode: the new look opens as a circle from the button that was pressed */
   const modes = $$('.mode'), meta = $('meta[name=theme-color]');
-  const syncMode = () => { const d = root.dataset.mode === 'dark'; modes.forEach(b => b.setAttribute('aria-checked', d)); meta.content = d ? '#0A1120' : '#FFFFFF'; };
+  const syncMode = () => { const d = root.dataset.mode === 'dark'; modes.forEach(b => b.setAttribute('aria-checked', d)); meta.content = d ? '#06080D' : '#FFFFFF'; };
   const setMode = dark => {
     if (dark) root.dataset.mode = 'dark'; else delete root.dataset.mode;
     PAL = dark ? NIGHT : DAY; syncMode(); try { localStorage.setItem('zainel-mode', dark ? 'dark' : 'light'); } catch (e) {}

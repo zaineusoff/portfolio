@@ -1031,9 +1031,11 @@ html:not(.js) .scape{display:none}
 .mode:active{transform:scale(.94)}
 .mode svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;position:relative;z-index:2}
 .mode svg>*{transform-origin:12px 12px;transition:transform .6s cubic-bezier(.34,1.4,.5,1),opacity .3s ease-out}
-.mode .moonp{opacity:0;transform:rotate(-80deg) scale(.4);fill:currentColor}
-[data-mode=dark] .mode .moonp{opacity:1;transform:none}
-[data-mode=dark] .mode :is(.rays,.sunp){opacity:0;transform:rotate(80deg) scale(.4)}
+/* the icon shows where the button leads: a moon by day, a sun by night */
+.mode .moonp{fill:currentColor}
+.mode :is(.rays,.sunp){opacity:0;transform:rotate(-80deg) scale(.4)}
+[data-mode=dark] .mode .moonp{opacity:0;transform:rotate(80deg) scale(.4)}
+[data-mode=dark] .mode :is(.rays,.sunp){opacity:1;transform:none}
 .dock{position:fixed;z-index:30;right:26px;bottom:26px;display:flex;align-items:center;gap:8px;pointer-events:none}
 .dock>*{pointer-events:auto}
 .dock .mode{width:52px;height:52px;transition:transform .6s cubic-bezier(.23,1,.32,1) .05s,opacity .4s ease-out .05s}
@@ -1050,11 +1052,11 @@ html:not(.js) .scape{display:none}
 .theming,.theming *{transition:background-color .45s ease,color .45s ease,border-color .45s ease!important}
 
 /* ===== night: midnight blue, lit baby blue, champagne gold. Composed for dark, not inverted ===== */
-:root[data-mode=dark][data-mode]{color-scheme:dark;--paper:#0A1120;--ink:#EDF3FA;--hot:#9CCBF2;--mute:#95A7BB;--soft:#B6C4D3;--line:rgba(190,215,240,.17);--sky:#8CC4F2;--sky-l:#17304B;--sun:#E9C67C;--sun-l:#2B2314;scrollbar-color:#3A4D63 #0A1120}
-:root[data-mode=dark][data-mode] body{background:#0A1120;color:#EDF3FA}
+:root[data-mode=dark][data-mode]{color-scheme:dark;--paper:#06080D;--ink:#EDF3FA;--hot:#9CCBF2;--mute:#95A7BB;--soft:#B6C4D3;--line:rgba(190,215,240,.17);--sky:#8CC4F2;--sky-l:#12273F;--sun:#E9C67C;--sun-l:#2B2314;scrollbar-color:#3A4D63 #06080D}
+:root[data-mode=dark][data-mode] body{background:#06080D;color:#EDF3FA}
 :root[data-mode=dark][data-mode] .disc,:root[data-mode=dark][data-mode] .disc[data-step="1"],:root[data-mode=dark][data-mode] .disc[data-step="2"]{--fg:#EDF3FA;--bg:transparent;--hot:#9CCBF2}
 :root[data-mode=dark][data-mode] .films{--soft:#B6C4D3;--mute:#95A7BB}
-:root[data-mode=dark][data-mode] .orbs{background:#0A1120}
+:root[data-mode=dark][data-mode] .orbs{background:#06080D}
 :root[data-mode=dark][data-mode] .orbs i:nth-child(n){background:radial-gradient(closest-side,rgba(120,175,230,.07),transparent)}
 :root[data-mode=dark][data-mode] .scape .p1{--c:26,64,108}
 :root[data-mode=dark][data-mode] .scape .p2{--c:38,104,172}
@@ -1085,9 +1087,9 @@ html:not(.js) .scape{display:none}
 :root[data-mode=dark][data-mode] .reach .ic,:root[data-mode=dark][data-mode] .reach li:nth-child(2) .ic{background:rgba(190,220,250,.12)}
 :root[data-mode=dark][data-mode] .hero-tabs span::before,:root[data-mode=dark][data-mode] .scroll-cue i,:root[data-mode=dark][data-mode] .ld-bar{background:rgba(200,225,250,.2)}
 :root[data-mode=dark][data-mode] .name i{color:#6DB6F0}
-:root[data-mode=dark][data-mode] .loader{background:#0A1120;color:var(--ink)}
+:root[data-mode=dark][data-mode] .loader{background:#06080D;color:var(--ink)}
 :root[data-mode=dark][data-mode] .ld-veil{background:#17304B}
-:root[data-mode=dark][data-mode] dialog{color:var(--ink);background:rgba(17,28,46,.82);border-color:rgba(200,225,250,.18);box-shadow:0 30px 90px rgba(0,0,0,.6)}
+:root[data-mode=dark][data-mode] dialog{color:var(--ink);background:rgba(12,17,27,.84);border-color:rgba(200,225,250,.18);box-shadow:0 30px 90px rgba(0,0,0,.6)}
 :root[data-mode=dark][data-mode] dialog::backdrop{background:rgba(4,8,16,.62)}
 :root[data-mode=dark][data-mode] .skip{background:var(--sun);color:#1B1506}
 @media(hover:hover){:root[data-mode=dark][data-mode] .film:hover .film-play.glass{background:var(--sun)}:root[data-mode=dark][data-mode] .film:hover .film-play.glass::before{border-left-color:#1B1506}}
